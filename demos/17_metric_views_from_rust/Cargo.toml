@@ -1,0 +1,23 @@
+[package]
+name = "metric_views_from_rust"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+# The official Apache Spark Connect client for Rust (Spark 4.2.0+).
+spark-connect = { package = "apache-spark-connect", version = "4.2" }
+
+# arrow-rs at DuckDB 2.0's major. The client is on arrow 58 internally; results cross over as
+# Arrow IPC bytes from DataFrame::to_arrow(), which any arrow-rs major can read.
+arrow = { version = "60", features = ["prettyprint"] }
+duckdb = { version = "1.20000.1", features = ["bundled", "vtab-arrow"] }
+
+# The newest polars release on crates.io; it reads the same IPC bytes. `parquet` is required:
+# polars-stream 0.55.2 fails to compile with `ipc` but without `parquet`.
+polars = { version = "0.55.2", features = ["lazy", "ipc", "parquet", "dtype-full", "fmt", "round_series", "strings", "abs"] }
+
+# polars-io's Unity Catalog client lives behind its `catalog` feature, which the `polars` crate
+# doesn't re-export. Section 5 uses it against a Unity Catalog OSS server.
+polars-io = { version = "0.55.2", features = ["catalog"] }
+tokio = { version = "1", features = ["rt-multi-thread"] }

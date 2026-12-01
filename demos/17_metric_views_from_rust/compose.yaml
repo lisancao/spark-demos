@@ -1,0 +1,38 @@
+# A Spark 4.2.0 Connect server (the official image, nothing added) with a Hive metastore, so the
+# metric view the Rust program registers is a catalog object any later client can query.
+# `docker compose up -d --wait`, then `cargo run --release`.
+name: metric-views-from-rust
+
+services:
+  spark-connect:
+    image: apache/spark:4.2.0-scala2.13-java21-python3-ubuntu
+    entrypoint:
+      - /opt/spark/sbin/start-connect-server.sh
+      - --wait
+      - --conf
+      - spark.connect.grpc.binding.host=0.0.0.0
+      # Embedded Derby metastore on a named volume: the metric view survives a server restart
+      # and is visible to every session, from any client language.
+      - --conf
+      - spark.sql.catalogImplementation=hive
+      - --conf
+      - spark.sql.warehouse.dir=file:/opt/spark/work-dir/warehouse
+      - --conf
+      - spark.hadoop.javax.jdo.option.ConnectionURL=jdbc:derby:;databaseName=/opt/spark/work-dir/metastore_db;create=true
+    ports:
+      - "127.0.0.1:${CONNECT_PORT:-15017}:15002"
+      - "127.0.0.1:${UI_PORT:-4057}:4040"
+    volumes:
+      # tools/generate_data.py writes the Parquet files here; the tables are registered over them
+      # in place.
+      - ./data:/demo/data:ro
+      - catalog:/opt/spark/work-dir
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/15002"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 10s
+
+volumes:
+  catalog: {}

@@ -23,6 +23,7 @@ Each demo keeps the runnable code, exact environment, prose, recorded results, a
 | 10 | [Stateful streaming](demos/10_stateful_streaming/) | `transformWithState`, timers, state evolution, Real-Time Mode, replay, and Redis serving | 4.3.0-rc2 | Verified against RC artifacts |
 | 14 | [Real-Time Mode](demos/14_real_time_mode/) | A bookshop recommender built from micro-batch basics through stateful `transformWithState`, pipelined shuffle, timers, and measured Real-Time Mode latency | 4.3.0 | Verified |
 | 16 | [Apache Spark 4.3 feature guide](demos/16_spark_43_guide/) | Runnable examples for Project Feather, Spark Connect operations, Auto CDC, `DataFrame.zip`, UDF transpilation, ASOF JOIN, `JSON_TABLE`, VARIANT edits, nanosecond timestamps, and archive reads | 4.3.0 | Verified |
+| 17 | [Metric views from Rust and Swift](demos/17_metric_views_from_rust/) | Demo 01's metric view queried with `MEASURE()` from the Rust and Swift Spark Connect clients, then carried through Arrow into Polars and DuckDB, with cross-checks that additive measures roll up while ratios and distinct counts do not | 4.2.0 | Verified |
 
 “Verified” means the demo directory records the environment and checks that were run. It does not imply compatibility with later Spark releases. Release-candidate results remain labeled with the exact artifact used.
 
