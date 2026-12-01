@@ -142,3 +142,22 @@ shape: (1, 3)
 
 checks: 7 PASS, 0 FAIL
 ```
+
+## Swift client run
+
+Run on 2026-11-23 against the same registered view and Spark 4.2.0 server, using Apache Spark
+Connect for Swift at revision `8f5014348186d37529f1e577b71a2a313f051edc` in `swift:6.4`:
+
+```text
+Swift client -> Spark 4.2.0
++--------+---------+-------------------+------------+
+|sessions|converted|    conversion_rate|active_users|
++--------+---------+-------------------+------------+
+|   79000|     7295|0.09234177215189873|        9994|
++--------+---------+-------------------+------------+
+
+PASS Swift MEASURE() == Rust/Python/JDBC/dashboard/agent: 79000, 7295, 0.09234177215189873, 9994
+```
+
+The Swift client's README names Spark 4.3.0 as its requirement. This specific SQL and result path
+worked against 4.2.0; the run does not establish broader 4.2 compatibility for the client.

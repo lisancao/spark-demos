@@ -1,11 +1,12 @@
-# Metric views from Rust, sliced in Polars and DuckDB
+# Metric views from Rust and Swift, sliced in Polars and DuckDB
 
 Demo 01 defines a [metric view](../01_metrics_views) (Spark 4.2, SPARK-54119) in YAML and queries it
 with `MEASURE()` from Python, JDBC and an agent. Demo 09 pulls Spark results into
 [DuckDB and Polars from Rust](../09_spark_connect_rust). This demo puts the two together: one Rust
 program registers demo 01's `delivery_metrics` view in Spark's catalog, asks for its measures over
-Spark Connect, and slices the Arrow results in Polars and DuckDB. It also checks what DuckDB and
-Polars can see of a catalog on their own, without Spark.
+Spark Connect, and slices the Arrow results in Polars and DuckDB. A second executable uses Apache's
+Swift Connect client to query the same catalog object and asserts the same monthly values. The demo
+also checks what DuckDB and Polars can see of a catalog on their own, without Spark.
 
 The program, in order:
 
@@ -23,6 +24,9 @@ The program, in order:
 6. **Catalogs without Spark.** DuckDB's `iceberg` and `uc_catalog` extensions load from duckdb-rs,
    and with `UC_URL` set, DuckDB attaches a Unity Catalog OSS server and polars-io's Unity Catalog
    client lists its tables. Neither sees the metric view, which lives in Spark's catalog.
+7. **The same view from Swift.** Apache's Swift Connect client sends the same `MEASURE()` query and
+   asserts the month is 79,000 sessions, 7,295 conversions, a 0.09234177215189873 conversion rate
+   and 9,994 active users.
 
 Every cross-check prints `PASS` or `FAIL`; `./verify.sh` fails on any `FAIL`. `NOTES.md` has the
 numbers from the verified runs.
@@ -44,6 +48,7 @@ numbers from the verified runs.
 uv run --no-project --with numpy --with pyarrow python tools/generate_data.py   # data/, same rows as demo 01
 docker compose up -d --wait            # Spark 4.2.0 Connect server on sc://localhost:15017
 ./verify.sh                            # or: UC_URL=http://localhost:8080 ./verify.sh
+./verify-swift.sh                      # Apache Swift client, same registered metric view
 docker compose down -v
 ```
 
@@ -75,3 +80,5 @@ survives a restart (`down -v` removes it).
 | `polars`, `polars-io` | 0.55.2 (`polars-io` with `catalog`) |
 | Unity Catalog OSS (section 6) | 0.4.1 |
 | Rust | 1.98.1 |
+| Apache Spark Connect for Swift | revision `8f50143` (2026-11-09) |
+| Swift | 6.4.3 (`swift:6.4`) |
