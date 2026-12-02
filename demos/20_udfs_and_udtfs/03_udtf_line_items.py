@@ -1,8 +1,11 @@
 """One row in, many rows out: an order's items string becomes one row per line item."""
 import re
 
+import pyarrow as pa
+import pyarrow.compute as pc
+from pyspark.errors import AnalysisException
 from pyspark.sql import functions as F
-from pyspark.sql.functions import udtf
+from pyspark.sql.functions import udtf, arrow_udtf
 
 from kitchen import session, orders, operators
 
@@ -46,3 +49,33 @@ q2 = spark.sql("""
 """)
 print("SQL table function agrees:", q.collect() == q2.collect())
 print(operators(q2))
+
+# An Arrow UDTF (Spark 4.1+) gets a whole batch as a pyarrow RecordBatch and yields Arrow tables.
+# It can't sit on the right of a LATERAL join, so it takes the orders as a TABLE argument
+# and carries order_id through itself.
+ITEM = r"^\s*(?P<qty>\d+)x\s+(?P<dish>.+?)\s*$"
+
+@arrow_udtf(returnType="order_id int, qty int, dish string")
+class LineItemsArrow:
+    def eval(self, batch: pa.RecordBatch):
+        parts = pc.split_pattern(batch.column("items"), ";")          # a list of parts per order
+        ids = pc.take(batch.column("order_id"), pc.list_parent_indices(parts))
+        m = pc.extract_regex(pc.list_flatten(parts), ITEM)            # null where a part doesn't match
+        ok = pc.is_valid(m)
+        yield pa.table({
+            "order_id": pc.filter(ids, ok),
+            "qty": pc.cast(pc.filter(m.field("qty"), ok), pa.int32()),
+            "dish": pc.replace_substring_regex(pc.filter(m.field("dish"), ok), r"\s+", " "),
+        })
+
+spark.udtf.register("line_items_arrow", LineItemsArrow)
+try:
+    spark.sql("SELECT o.order_id, li.* FROM orders o, LATERAL line_items_arrow(o.items) li")
+except AnalysisException as e:
+    print("\nLATERAL with an Arrow UDTF:", str(e).splitlines()[0])
+q3 = spark.sql("""
+  SELECT * FROM line_items_arrow(TABLE(SELECT order_id, items FROM orders))
+""")
+print("Arrow UDTF agrees:",
+      sorted(q.collect()) == sorted((r.order_id, r.qty, r.dish) for r in q3.collect()))
+print(operators(q3))

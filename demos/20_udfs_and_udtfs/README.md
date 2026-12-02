@@ -17,10 +17,10 @@ The JVM examples and `spark-sql` use a Spark 4.3.0 tarball (`SPARK_HOME`, defaul
 
 | File | Shape | What it shows |
 |---|---|---|
-| `01_scalar_udfs.py` | one row in, one value out | the same cleanup as a built-in, a SQL UDF, `@udf`, `@pandas_udf` and `@arrow_udf`; the SQL UDF is inlined into the same plan as the built-in, the Python ones run in `ArrowEvalPython` |
+| `01_scalar_udfs.py` | one row in, one value out | the same cleanup as a built-in, a SQL UDF, `@udf`, `@pandas_udf` and `@arrow_udf`; the SQL UDF is inlined into the same plan as the built-in, the Python ones run in `ArrowEvalPython`; then what `@pandas_udf` and `@arrow_udf` receive for an int column with a null (`float64` against `int32`), and the iterator form of `@arrow_udf` |
 | `02_aggregate_udfs.py` | many rows in, one value out | a geometric mean as a built-in expression, a grouped `@pandas_udf` and `@arrow_udf`; the built-in aggregates before the shuffle (`HashAggregate` twice), the Python ones after it (`ArrowAggregatePython`) |
-| `03_udtf_line_items.py` | one row in, many rows out | a Python UDTF called directly and with `LATERAL`, then a SQL table function that gives the same rows from built-ins |
-| `04_udtf_table_arg.py` | a table in, a table out | a loyalty punch card over `TABLE(...) PARTITION BY customer ORDER BY ordered_on`, with state per customer and `terminate()` |
+| `03_udtf_line_items.py` | one row in, many rows out | a Python UDTF called directly and with `LATERAL`, then a SQL table function that gives the same rows from built-ins, then an `@arrow_udtf` over `TABLE(...)` (an Arrow UDTF can't be used with `LATERAL`; the script prints the error) |
+| `04_udtf_table_arg.py` | a table in, a table out | a loyalty punch card over `TABLE(...) PARTITION BY customer ORDER BY ordered_on`, with state per customer and `terminate()`, as a `@udtf` and as an `@arrow_udtf` |
 | `05_udtf_analyze.py` | a table whose columns depend on the call | `analyze()` builds the output schema from a constant argument |
 | `06_java_udf_from_python.py` | cross-language | the Java UDF registered from PySpark with `registerJavaFunction`; no Python worker in the plan |
 | `sql/udfs.sql` | SQL | `CREATE FUNCTION ... RETURN` scalar and `RETURNS TABLE` functions |

@@ -1,4 +1,6 @@
 """One row in, one value out: the same dish-name cleanup five ways, and where each one runs."""
+from typing import Iterator
+
 import pyarrow as pa
 import pyarrow.compute as pc
 import pandas as pd
@@ -51,3 +53,28 @@ for name, col in variants.items():
 
 print("slugs:", results["built-in"])
 print("all five agree:", all(v == results["built-in"] for v in results.values()))
+
+# What each batch decorator hands you for an int column with a null in it:
+# pandas has no null for int64, so that batch arrives as float64; Arrow keeps int32.
+@pandas_udf("string")
+def pandas_type(s: pd.Series) -> pd.Series:
+    return pd.Series([str(s.dtype)] * len(s))
+
+@arrow_udf("string")
+def arrow_type(s: pa.Array) -> pa.Array:
+    return pa.array([str(s.type)] * len(s))
+
+with_null = spark.sql("SELECT * FROM VALUES (1), (NULL), (3) AS t(x)").coalesce(1)
+with_null.select("x", pandas_type("x").alias("pandas_udf gets"),
+                 arrow_type("x").alias("arrow_udf gets")).show()
+
+# The iterator form: setup runs once per task instead of once per batch.
+@arrow_udf("string")
+def slug_iter(batches: Iterator[pa.Array]) -> Iterator[pa.Array]:
+    pattern = r"[^A-Za-z]+"  # a model or a client would be loaded here, once
+    for s in batches:
+        yield pc.utf8_lower(pc.replace_substring_regex(pc.utf8_trim_whitespace(s), pattern, "-"))
+
+print("iterator form agrees:",
+      [r.slug for r in df.select(slug_iter("first_item").alias("slug")).orderBy("order_id").collect()]
+      == results["built-in"])
