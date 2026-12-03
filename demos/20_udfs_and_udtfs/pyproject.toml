@@ -1,0 +1,13 @@
+[project]
+name = "udfs-and-udtfs"
+version = "0.1.0"
+description = "Runnable examples for An Idiot's Guide to UDFs and UDTFs in Spark"
+requires-python = ">=3.12"
+dependencies = [
+    "pyspark==4.3.0",
+    "pyarrow>=18",
+    "pandas>=2.2,<3",
+]
+
+[tool.uv]
+package = false

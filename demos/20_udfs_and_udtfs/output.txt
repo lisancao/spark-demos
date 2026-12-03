@@ -1,0 +1,258 @@
+##### 01_scalar_udfs.py
+--- built-in
+Project [order_id, lower(regexp_replace(trim(regexp_extract(items, ^\d+x([^;]*), 1), None), [^A-Za-z]+, -, 1)) AS slug]
+Project
+  Scan
+
+--- SQL UDF
+Project [order_id, lower(regexp_replace(trim(regexp_extract(items, ^\d+x([^;]*), 1), None), [^A-Za-z]+, -, 1)) AS slug]
+Project
+  Scan
+
+--- @udf
+Project [order_id, pythonUDF0 AS slug]
+Project
+  ArrowEvalPython
+    Project
+      Scan
+
+--- @pandas_udf
+Project [order_id, pythonUDF0 AS slug]
+Project
+  ArrowEvalPython
+    Project
+      Scan
+
+--- @arrow_udf
+Project [order_id, pythonUDF0 AS slug]
+Project
+  ArrowEvalPython
+    Project
+      Scan
+
+slugs: ['khao-soi', 'pad-see-ew', 'birria-tacos', 'khao-soi', 'pad-see-ew', 'birria-tacos', 'horchata']
+all five agree: True
+##### 02_aggregate_udfs.py
+--- built-in: [('ana', 32.75), ('bo', 43.78), ('chidi', 14.0)]
+Sort
+  Exchange
+    HashAggregate
+      Exchange
+        HashAggregate
+          Project
+            Scan 
+
+--- @pandas_udf: [('ana', 32.75), ('bo', 43.78), ('chidi', 14.0)]
+Sort
+  Exchange
+    ArrowAggregatePython
+      Sort
+        Exchange
+          Project
+            Scan 
+
+--- @arrow_udf: [('ana', 32.75), ('bo', 43.78), ('chidi', 14.0)]
+Sort
+  Exchange
+    ArrowAggregatePython
+      Sort
+        Exchange
+          Project
+            Scan 
+
+##### 03_udtf_line_items.py
++---+------------+
+|qty|        dish|
++---+------------+
+|  2|    Khao Soi|
+|  1|Birria Tacos|
++---+------------+
+
++--------+---+------------+
+|order_id|qty|        dish|
++--------+---+------------+
+|    1001|  2|    Khao Soi|
+|    1001|  1|Birria Tacos|
+|    1002|  1|  Pad See Ew|
+|    1003|  3|Birria Tacos|
+|    1003|  2|    Horchata|
+|    1004|  4|    Khao Soi|
+|    1005|  2|  Pad See Ew|
+|    1005|  1|    Horchata|
+|    1006|  1|Birria Tacos|
+|    1007|  5|    Horchata|
++--------+---+------------+
+
+Sort
+  Exchange
+    ArrowEvalPythonUDTF
+      Project
+        Scan 
+
+SQL table function agrees: True
+Sort
+  Exchange
+    Project
+      Generate
+        Project
+          Scan
+##### 04_udtf_table_arg.py
++--------+----------+---------+------+
+|customer|   on_date|    event|stamps|
++--------+----------+---------+------+
+|     ana|2026-11-27|free dish|    10|
+|     ana|2026-11-27|  balance|     3|
+|      bo|2026-12-28|  expired|     5|
+|      bo|2026-12-28|  balance|     3|
+|   chidi|2026-11-05|  balance|     1|
++--------+----------+---------+------+
+
+Sort
+  Exchange
+    ArrowEvalPythonUDTF
+      Project
+        Sort
+          Exchange
+            Project
+              Scan
+##### 05_udtf_analyze.py
++--------+------+-------+
+|order_id| spice|allergy|
++--------+------+-------+
+|    1001|   hot| peanut|
+|    1002|  mild|   NULL|
+|    1003|  NULL|  dairy|
+|    1004|   hot|   NULL|
+|    1005|  NULL|   NULL|
+|    1006|medium|   NULL|
+|    1007|  NULL|   NULL|
++--------+------+-------+
+
++--------+-------+
+|order_id|allergy|
++--------+-------+
+|    1001| peanut|
+|    1003|  dairy|
++--------+-------+
+
+##### 06_java_udf_from_python.py
+['khao-soi', 'pad-see-ew', 'birria-tacos', 'khao-soi', 'pad-see-ew', 'birria-tacos', 'horchata']
+Project
+  Scan
+##### scala/KitchenScala.scala
++--------+------------+
+|order_id|        slug|
++--------+------------+
+|    1001|    khao-soi|
+|    1002|  pad-see-ew|
+|    1003|birria-tacos|
+|    1004|    khao-soi|
+|    1005|  pad-see-ew|
+|    1006|birria-tacos|
+|    1007|    horchata|
++--------+------------+
+
++--------+-------+
+|customer|geomean|
++--------+-------+
+|     ana|  32.75|
+|      bo|  43.78|
+|   chidi|   14.0|
++--------+-------+
+
++--------+---+------------+
+|order_id|qty|        dish|
++--------+---+------------+
+|    1001|  2|    Khao Soi|
+|    1001|  1|Birria Tacos|
+|    1002|  1|  Pad See Ew|
+|    1003|  3|Birria Tacos|
+|    1003|  2|    Horchata|
+|    1004|  4|    Khao Soi|
+|    1005|  2|  Pad See Ew|
+|    1005|  1|    Horchata|
+|    1006|  1|Birria Tacos|
+|    1007|  5|    Horchata|
++--------+---+------------+
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- Sort [order_id#12 ASC NULLS FIRST], true, 0
+   +- Exchange rangepartitioning(order_id#12 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=155]
+      +- Project [order_id#12, li#117._1 AS qty#121, li#117._2 AS dish#122]
+         +- Generate explode(UDF(items#15)), [order_id#12], false, [li#117]
+            +- LocalTableScan [order_id#12, items#15]
+
+
+##### java/kitchen/KitchenJava.java
++--------+------------+
+|order_id|        slug|
++--------+------------+
+|    1001|    khao-soi|
+|    1002|  pad-see-ew|
+|    1003|birria-tacos|
+|    1004|    khao-soi|
+|    1005|  pad-see-ew|
+|    1006|birria-tacos|
+|    1007|    horchata|
++--------+------------+
+
++--------+-------+
+|customer|geomean|
++--------+-------+
+|     ana|  32.75|
+|      bo|  43.78|
+|   chidi|   14.0|
++--------+-------+
+
++--------+---+------------+
+|order_id|qty|        dish|
++--------+---+------------+
+|    1001|  2|    Khao Soi|
+|    1001|  1|Birria Tacos|
+|    1002|  1|  Pad See Ew|
+|    1003|  3|Birria Tacos|
+|    1003|  2|    Horchata|
+|    1004|  4|    Khao Soi|
+|    1005|  2|  Pad See Ew|
+|    1005|  1|    Horchata|
+|    1006|  1|Birria Tacos|
+|    1007|  5|    Horchata|
++--------+---+------------+
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- Sort [order_id#129 ASC NULLS FIRST], true, 0
+   +- Exchange rangepartitioning(order_id#129 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=148]
+      +- Generate HiveGenericUDTF#kitchen.LineItemsUDTF(items#132), [order_id#129], false, [qty#135, dish#136]
+         +- LocalTableScan [order_id#129, items#132]
+
+
+##### sql/udfs.sql
+key	value
+spark.sql.cli.print.header	true
+Response code
+order_id	slug
+1001	khao-soi
+1002	pad-see-ew
+1003	birria-tacos
+1004	khao-soi
+1005	pad-see-ew
+1006	birria-tacos
+1007	horchata
+Response code
+order_id	qty	dish
+1001	2	Khao Soi
+1001	1	Birria Tacos
+1002	1	Pad See Ew
+1003	3	Birria Tacos
+1003	2	Horchata
+1004	4	Khao Soi
+1005	2	Pad See Ew
+1005	1	Horchata
+1006	1	Birria Tacos
+1007	5	Horchata
+customer	geomean
+ana	32.75
+bo	43.78
+chidi	14.0

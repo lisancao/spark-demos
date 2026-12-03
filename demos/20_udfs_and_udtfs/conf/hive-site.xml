@@ -1,0 +1,5 @@
+<configuration>
+  <!-- Keep the Derby metastore and warehouse under data/, not wherever you ran it from. -->
+  <property><name>javax.jdo.option.ConnectionURL</name><value>jdbc:derby:;databaseName=data/metastore_db;create=true</value></property>
+  <property><name>hive.metastore.warehouse.dir</name><value>data/warehouse</value></property>
+</configuration>
