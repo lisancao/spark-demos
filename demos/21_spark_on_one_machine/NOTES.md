@@ -74,6 +74,14 @@ marked `isPipelined=true` when on): 1M 70.6 / 61.9 ms; 10M 90.8 / 80.4; 100M 308
 off for reference: 77.1, 91.5, 324.4. An `orderBy` on top kept the plan regular (range partitioning
 samples its input in a separate job), so the query has none.
 
+## Worked examples (`examples/`, single runs, 2026-12-08)
+
+`examples/test_orders.py` (50 pytest cases, `pytest -q` wall time incl. session start, two runs each):
+4.3.0 single-task on 6.13 / 6.16 s, off 8.10 / 8.12 s; 3.5.10 defaults 13.15 / 13.23 s.
+`examples/pandas_round_trip.py` (200,000 rows): 4.3.0 1.59 s cold, 0.44 s second run; 3.5.10 2.93 / 1.71 s.
+`hello.py` with `SPARK_LOCAL_CONNECT_REUSE=1` on 4.3.0, filmed: 5.72, 0.55, 0.54 s.
+`examples/explain_plan.py`: 3 exchanges / 9 operators off, 0 / 4 on.
+
 ## Not measured
 
 Joins, Python UDFs, large scans (see demo 19), clusters, Spark Connect with single-task execution on.

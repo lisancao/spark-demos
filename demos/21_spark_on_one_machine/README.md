@@ -48,5 +48,7 @@ cache.py           Arrow-native cache vs the default serializer
 pipelined.py       local repartition (SPARK-57399, master, internal)
 ladder.sh, profile.sh, connect_rest.sh, reuse.sh   the runs behind NOTES.md
 tour.py            the guided, filmable version
+hello.py           one question from a new process over Spark Connect (the reuse example)
+examples/          the post's worked examples: explain_plan.py, test_orders.py (pytest), pandas_round_trip.py
 anim/              the post's animations (HyperFrames sources; renders are ignored)
 ```
