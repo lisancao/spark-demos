@@ -1,0 +1,22 @@
+{"spark": "4.3.0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by", "feather": "off", "exchanges": 1, "median_ms": 70.3, "reps": 40}
+{"spark": "4.3.0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by", "feather": "on", "exchanges": 0, "median_ms": 53.4, "reps": 40}
+{"spark": "4.3.0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by, order by", "feather": "off", "exchanges": 2, "median_ms": 77.0, "reps": 40}
+{"spark": "4.3.0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by, order by", "feather": "on", "exchanges": 0, "median_ms": 49.7, "reps": 40}
+{"spark": "4.3.0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rank per store", "feather": "off", "exchanges": 2, "median_ms": 88.0, "reps": 40}
+{"spark": "4.3.0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rank per store", "feather": "on", "exchanges": 0, "median_ms": 54.2, "reps": 40}
+{"spark": "4.3.0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "distinct, group, order", "feather": "off", "exchanges": 3, "median_ms": 96.2, "reps": 40}
+{"spark": "4.3.0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "distinct, group, order", "feather": "on", "exchanges": 0, "median_ms": 55.5, "reps": 40}
+{"spark": "4.3.0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rollup, order by", "feather": "off", "exchanges": 2, "median_ms": 103.4, "reps": 40}
+{"spark": "4.3.0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rollup, order by", "feather": "on", "exchanges": 0, "median_ms": 59.9, "reps": 40}
+{"spark": "4.3.0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "SELECT 1", "feather": "n/a", "exchanges": 0, "median_ms": 9.1, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by", "feather": "off", "exchanges": 1, "median_ms": 65.2, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by", "feather": "on", "exchanges": 0, "median_ms": 51.0, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by, order by", "feather": "off", "exchanges": 2, "median_ms": 76.0, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by, order by", "feather": "on", "exchanges": 0, "median_ms": 52.3, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rank per store", "feather": "off", "exchanges": 2, "median_ms": 92.0, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rank per store", "feather": "on", "exchanges": 0, "median_ms": 58.3, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "distinct, group, order", "feather": "off", "exchanges": 3, "median_ms": 93.1, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "distinct, group, order", "feather": "on", "exchanges": 0, "median_ms": 55.6, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rollup, order by", "feather": "off", "exchanges": 2, "median_ms": 85.2, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rollup, order by", "feather": "on", "exchanges": 0, "median_ms": 50.4, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "SELECT 1", "feather": "n/a", "exchanges": 0, "median_ms": 5.7, "reps": 40}

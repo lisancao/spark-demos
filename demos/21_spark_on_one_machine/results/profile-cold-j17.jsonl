@@ -1,0 +1,5 @@
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": true, "test": "cold", "feather": "on", "import_ms": 54, "session_ms": 2690, "first_query_ms": 1846, "rows": 8}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": true, "test": "cold", "feather": "on", "import_ms": 59, "session_ms": 2719, "first_query_ms": 1601, "rows": 8}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": true, "test": "cold", "feather": "on", "import_ms": 61, "session_ms": 2752, "first_query_ms": 1621, "rows": 8}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": true, "test": "cold", "feather": "on", "import_ms": 59, "session_ms": 2646, "first_query_ms": 1658, "rows": 8}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": true, "test": "cold", "feather": "on", "import_ms": 60, "session_ms": 2634, "first_query_ms": 1574, "rows": 8}

@@ -1,0 +1,11 @@
+{"spark": "5.0.0.dev0", "test": "reuse_cold", "reuse": "1", "import_ms": 87, "session_ms": 4246, "first_query_ms": 3347, "total_ms": 7681, "rows": 8}
+{"spark": "5.0.0.dev0", "test": "reuse_cold", "reuse": "1", "import_ms": 70, "session_ms": 226, "first_query_ms": 264, "total_ms": 560, "rows": 8}
+{"spark": "5.0.0.dev0", "test": "reuse_cold", "reuse": "1", "import_ms": 73, "session_ms": 216, "first_query_ms": 208, "total_ms": 497, "rows": 8}
+{"spark": "5.0.0.dev0", "test": "reuse_cold", "reuse": "1", "import_ms": 68, "session_ms": 218, "first_query_ms": 219, "total_ms": 506, "rows": 8}
+{"spark": "5.0.0.dev0", "test": "reuse_cold", "reuse": "1", "import_ms": 70, "session_ms": 218, "first_query_ms": 208, "total_ms": 496, "rows": 8}
+{"spark": "5.0.0.dev0", "test": "reuse_cold", "reuse": "1", "import_ms": 72, "session_ms": 211, "first_query_ms": 210, "total_ms": 493, "rows": 8}
+{"spark": "5.0.0.dev0", "test": "reuse_cold", "reuse": "1", "import_ms": 72, "session_ms": 219, "first_query_ms": 189, "total_ms": 479, "rows": 8}
+{"spark": "5.0.0.dev0", "test": "reuse_cold", "reuse": "1", "import_ms": 75, "session_ms": 219, "first_query_ms": 162, "total_ms": 456, "rows": 8}
+{"spark": "5.0.0.dev0", "test": "reuse_cold", "reuse": "1", "import_ms": 71, "session_ms": 229, "first_query_ms": 209, "total_ms": 509, "rows": 8}
+{"spark": "5.0.0.dev0", "test": "reuse_cold", "reuse": "1", "import_ms": 73, "session_ms": 233, "first_query_ms": 163, "total_ms": 470, "rows": 8}
+{"spark": "5.0.0.dev0", "test": "reuse_cold", "reuse": "1", "import_ms": 72, "session_ms": 220, "first_query_ms": 166, "total_ms": 457, "rows": 8}

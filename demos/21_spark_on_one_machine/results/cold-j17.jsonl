@@ -1,0 +1,30 @@
+{"spark": "3.5.10", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "n/a", "import_ms": 93, "session_ms": 1306, "first_query_ms": 1913, "rows": 8}
+{"spark": "4.0.5", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "n/a", "import_ms": 113, "session_ms": 2893, "first_query_ms": 2294, "rows": 8}
+{"spark": "4.1.4", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "n/a", "import_ms": 149, "session_ms": 3058, "first_query_ms": 2036, "rows": 8}
+{"spark": "4.2.1", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "n/a", "import_ms": 82, "session_ms": 3100, "first_query_ms": 2102, "rows": 8}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "off", "import_ms": 64, "session_ms": 2612, "first_query_ms": 1932, "rows": 8}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "on", "import_ms": 65, "session_ms": 2628, "first_query_ms": 1619, "rows": 8}
+{"spark": "3.5.10", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "n/a", "import_ms": 90, "session_ms": 1279, "first_query_ms": 2073, "rows": 8}
+{"spark": "4.0.5", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "n/a", "import_ms": 117, "session_ms": 2247, "first_query_ms": 1851, "rows": 8}
+{"spark": "4.1.4", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "n/a", "import_ms": 119, "session_ms": 2417, "first_query_ms": 1780, "rows": 8}
+{"spark": "4.2.1", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "n/a", "import_ms": 59, "session_ms": 2667, "first_query_ms": 1886, "rows": 8}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "off", "import_ms": 58, "session_ms": 2654, "first_query_ms": 1989, "rows": 8}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "on", "import_ms": 62, "session_ms": 2715, "first_query_ms": 1704, "rows": 8}
+{"spark": "3.5.10", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "n/a", "import_ms": 91, "session_ms": 1311, "first_query_ms": 2028, "rows": 8}
+{"spark": "4.0.5", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "n/a", "import_ms": 119, "session_ms": 2398, "first_query_ms": 2141, "rows": 8}
+{"spark": "4.1.4", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "n/a", "import_ms": 110, "session_ms": 2375, "first_query_ms": 1793, "rows": 8}
+{"spark": "4.2.1", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "n/a", "import_ms": 66, "session_ms": 2501, "first_query_ms": 1802, "rows": 8}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "off", "import_ms": 67, "session_ms": 2562, "first_query_ms": 1843, "rows": 8}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "on", "import_ms": 59, "session_ms": 2611, "first_query_ms": 1559, "rows": 8}
+{"spark": "3.5.10", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "n/a", "import_ms": 93, "session_ms": 1900, "first_query_ms": 1946, "rows": 8}
+{"spark": "4.0.5", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "n/a", "import_ms": 89, "session_ms": 2335, "first_query_ms": 1794, "rows": 8}
+{"spark": "4.1.4", "java": "17.0.21.1", "python": "3.11.15", "test": "cold", "feather": "n/a", "import_ms": 89, "session_ms": 2370, "first_query_ms": 1905, "rows": 8}
+{"spark": "4.2.1", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "cold", "feather": "n/a", "import_ms": 61, "session_ms": 2538, "first_query_ms": 1845, "rows": 8}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "cold", "feather": "off", "import_ms": 61, "session_ms": 2592, "first_query_ms": 2006, "rows": 8}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "cold", "feather": "on", "import_ms": 59, "session_ms": 2677, "first_query_ms": 1666, "rows": 8}
+{"spark": "3.5.10", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "cold", "feather": "n/a", "import_ms": 92, "session_ms": 1160, "first_query_ms": 1762, "rows": 8}
+{"spark": "4.0.5", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "cold", "feather": "n/a", "import_ms": 105, "session_ms": 2198, "first_query_ms": 1734, "rows": 8}
+{"spark": "4.1.4", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "cold", "feather": "n/a", "import_ms": 88, "session_ms": 2377, "first_query_ms": 1768, "rows": 8}
+{"spark": "4.2.1", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "cold", "feather": "n/a", "import_ms": 57, "session_ms": 2454, "first_query_ms": 1750, "rows": 8}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "cold", "feather": "off", "import_ms": 57, "session_ms": 2512, "first_query_ms": 1815, "rows": 8}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "cold", "feather": "on", "import_ms": 56, "session_ms": 2405, "first_query_ms": 1523, "rows": 8}

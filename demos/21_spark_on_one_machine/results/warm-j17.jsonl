@@ -1,0 +1,35 @@
+{"spark": "3.5.10", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by", "feather": "n/a", "exchanges": 1, "median_ms": 58.4, "reps": 40}
+{"spark": "3.5.10", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by, order by", "feather": "n/a", "exchanges": 2, "median_ms": 64.7, "reps": 40}
+{"spark": "3.5.10", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rank per store", "feather": "n/a", "exchanges": 2, "median_ms": 76.1, "reps": 40}
+{"spark": "3.5.10", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "distinct, group, order", "feather": "n/a", "exchanges": 3, "median_ms": 75.7, "reps": 40}
+{"spark": "3.5.10", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rollup, order by", "feather": "n/a", "exchanges": 2, "median_ms": 80.8, "reps": 40}
+{"spark": "3.5.10", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "SELECT 1", "feather": "n/a", "exchanges": 0, "median_ms": 6.7, "reps": 40}
+{"spark": "4.0.5", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by", "feather": "n/a", "exchanges": 1, "median_ms": 70.7, "reps": 40}
+{"spark": "4.0.5", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by, order by", "feather": "n/a", "exchanges": 2, "median_ms": 79.3, "reps": 40}
+{"spark": "4.0.5", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rank per store", "feather": "n/a", "exchanges": 2, "median_ms": 90.3, "reps": 40}
+{"spark": "4.0.5", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "distinct, group, order", "feather": "n/a", "exchanges": 3, "median_ms": 87.7, "reps": 40}
+{"spark": "4.0.5", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rollup, order by", "feather": "n/a", "exchanges": 2, "median_ms": 91.3, "reps": 40}
+{"spark": "4.0.5", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "SELECT 1", "feather": "n/a", "exchanges": 0, "median_ms": 7.5, "reps": 40}
+{"spark": "4.1.4", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by", "feather": "n/a", "exchanges": 1, "median_ms": 71.1, "reps": 40}
+{"spark": "4.1.4", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by, order by", "feather": "n/a", "exchanges": 2, "median_ms": 80.2, "reps": 40}
+{"spark": "4.1.4", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rank per store", "feather": "n/a", "exchanges": 2, "median_ms": 89.7, "reps": 40}
+{"spark": "4.1.4", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "distinct, group, order", "feather": "n/a", "exchanges": 3, "median_ms": 85.4, "reps": 40}
+{"spark": "4.1.4", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rollup, order by", "feather": "n/a", "exchanges": 2, "median_ms": 92.8, "reps": 40}
+{"spark": "4.1.4", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "SELECT 1", "feather": "n/a", "exchanges": 0, "median_ms": 7.7, "reps": 40}
+{"spark": "4.2.1", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by", "feather": "n/a", "exchanges": 1, "median_ms": 75.0, "reps": 40}
+{"spark": "4.2.1", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by, order by", "feather": "n/a", "exchanges": 2, "median_ms": 85.2, "reps": 40}
+{"spark": "4.2.1", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rank per store", "feather": "n/a", "exchanges": 2, "median_ms": 91.8, "reps": 40}
+{"spark": "4.2.1", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "distinct, group, order", "feather": "n/a", "exchanges": 3, "median_ms": 91.8, "reps": 40}
+{"spark": "4.2.1", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rollup, order by", "feather": "n/a", "exchanges": 2, "median_ms": 94.4, "reps": 40}
+{"spark": "4.2.1", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "SELECT 1", "feather": "n/a", "exchanges": 0, "median_ms": 7.5, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by", "feather": "off", "exchanges": 1, "median_ms": 70.6, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by", "feather": "on", "exchanges": 0, "median_ms": 56.5, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by, order by", "feather": "off", "exchanges": 2, "median_ms": 83.5, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "group by, order by", "feather": "on", "exchanges": 0, "median_ms": 54.2, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rank per store", "feather": "off", "exchanges": 2, "median_ms": 88.9, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rank per store", "feather": "on", "exchanges": 0, "median_ms": 54.0, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "distinct, group, order", "feather": "off", "exchanges": 3, "median_ms": 92.2, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "distinct, group, order", "feather": "on", "exchanges": 0, "median_ms": 50.2, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rollup, order by", "feather": "off", "exchanges": 2, "median_ms": 95.3, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "rollup, order by", "feather": "on", "exchanges": 0, "median_ms": 49.7, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "warm", "query": "SELECT 1", "feather": "n/a", "exchanges": 0, "median_ms": 9.1, "reps": 40}

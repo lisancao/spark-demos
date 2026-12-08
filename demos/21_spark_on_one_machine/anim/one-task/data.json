@@ -1,0 +1,13 @@
+{
+ "_source": "demos/21_spark_on_one_machine/results/summary.json (warm-j17.jsonl, suite-j17.jsonl): Spark 4.3.0, Java 17, one desktop",
+ "query_ms": [
+  {"label": "Spark 3.5", "v": 75.7},
+  {"label": "Spark 4.3", "v": 92.2},
+  {"label": "Spark 4.3, single task", "v": 50.2}
+ ],
+ "suite_s": [
+  {"label": "Spark 3.5", "v": 34.9},
+  {"label": "Spark 4.3", "v": 13.2},
+  {"label": "Spark 4.3, single task", "v": 6.4}
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "_source": "demos/21_spark_on_one_machine/results/summary.json and raw jsonl: Spark 3.5.10 with its defaults vs Spark 4.3.0 (Java 17), one desktop. Fresh process = median of 5 launches (import + getOrCreate + first query) for 3.5 classic, median of 10 reconnecting launches for 4.3 with SPARK_LOCAL_CONNECT_REUSE=1.",
+ "pairs": [
+  {"name": "A test suite of 200 tiny DataFrames", "unit": "s", "before": 34.9, "after": 6.4, "how": "Arrow default (4.2) + single-task execution (4.3)"},
+  {"name": "200,000 rows into Spark and back to pandas", "unit": "ms", "before": 2421, "after": 292, "how": "Arrow on by default since 4.2"},
+  {"name": "A new Python process, to its first answer", "unit": "s", "before": 3.43, "after": 0.54, "how": "a reused local Spark Connect server (4.3)"}
+ ]
+}

@@ -1,0 +1,10 @@
+{"spark": "3.5.10", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "pandas_io", "mode": "default", "rows": 200000, "arrow_conf": "false", "median_ms": 2420.8}
+{"spark": "3.5.10", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "pandas_io", "mode": "arrow", "rows": 200000, "arrow_conf": "true", "median_ms": 517.2}
+{"spark": "4.0.5", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "pandas_io", "mode": "default", "rows": 200000, "arrow_conf": "false", "median_ms": 2436.1}
+{"spark": "4.0.5", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "pandas_io", "mode": "arrow", "rows": 200000, "arrow_conf": "true", "median_ms": 291.5}
+{"spark": "4.1.4", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "pandas_io", "mode": "default", "rows": 200000, "arrow_conf": "false", "median_ms": 2527.0}
+{"spark": "4.1.4", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "pandas_io", "mode": "arrow", "rows": 200000, "arrow_conf": "true", "median_ms": 292.8}
+{"spark": "4.2.1", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "pandas_io", "mode": "default", "rows": 200000, "arrow_conf": "true", "median_ms": 313.1}
+{"spark": "4.2.1", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "pandas_io", "mode": "arrow", "rows": 200000, "arrow_conf": "true", "median_ms": 302.2}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "pandas_io", "mode": "default", "rows": 200000, "arrow_conf": "true", "median_ms": 291.9}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "pandas_io", "mode": "arrow", "rows": 200000, "arrow_conf": "true", "median_ms": 289.3}

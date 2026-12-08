@@ -1,0 +1,12 @@
+{
+ "backend": "hf",
+ "themes": [
+  "ide"
+ ],
+ "formats": [
+  "portrait",
+  "square",
+  "landscape"
+ ],
+ "title": "One task, no shuffles"
+}
