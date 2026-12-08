@@ -1,0 +1,5 @@
+{"spark": "4.3.0", "test": "connect_cold", "import_ms": 50, "session_ms": 215, "first_query_ms": 2288, "total_ms": 2554, "rows": 8}
+{"spark": "5.0.0.dev0", "test": "connect_cold", "import_ms": 72, "session_ms": 346, "first_query_ms": 2387, "total_ms": 2806, "rows": 8}
+{"spark": "4.0.5", "test": "connect_cold", "import_ms": 93, "session_ms": 286, "first_query_ms": 2383, "total_ms": 2763, "rows": 8}
+{"spark": "4.1.4", "test": "connect_cold", "import_ms": 105, "session_ms": 273, "first_query_ms": 2295, "total_ms": 2672, "rows": 8}
+{"spark": "4.2.1", "test": "connect_cold", "import_ms": 51, "session_ms": 317, "first_query_ms": 2353, "total_ms": 2720, "rows": 8}

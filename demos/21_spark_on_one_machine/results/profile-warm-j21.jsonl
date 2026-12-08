@@ -1,0 +1,11 @@
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "group by", "feather": "off", "exchanges": 1, "median_ms": 60.3, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "group by", "feather": "on", "exchanges": 0, "median_ms": 50.7, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "group by, order by", "feather": "off", "exchanges": 2, "median_ms": 67.5, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "group by, order by", "feather": "on", "exchanges": 0, "median_ms": 47.4, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "rank per store", "feather": "off", "exchanges": 2, "median_ms": 67.5, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "rank per store", "feather": "on", "exchanges": 0, "median_ms": 48.9, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "distinct, group, order", "feather": "off", "exchanges": 3, "median_ms": 68.9, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "distinct, group, order", "feather": "on", "exchanges": 0, "median_ms": 44.6, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "rollup, order by", "feather": "off", "exchanges": 2, "median_ms": 60.7, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "rollup, order by", "feather": "on", "exchanges": 0, "median_ms": 46.5, "reps": 40}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "SELECT 1", "feather": "n/a", "exchanges": 0, "median_ms": 5.6, "reps": 40}

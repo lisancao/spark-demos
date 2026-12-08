@@ -1,0 +1,4 @@
+{"spark": "4.3.0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "pandas_io", "mode": "default", "rows": 200000, "arrow_conf": "true", "median_ms": 206.8}
+{"spark": "4.3.0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "pandas_io", "mode": "arrow", "rows": 200000, "arrow_conf": "true", "median_ms": 199.6}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "pandas_io", "mode": "default", "rows": 200000, "arrow_conf": "true", "median_ms": 210.9}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "pandas_io", "mode": "arrow", "rows": 200000, "arrow_conf": "true", "median_ms": 212.7}

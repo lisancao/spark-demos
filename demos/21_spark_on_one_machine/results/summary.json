@@ -1,0 +1,888 @@
+{
+ "cold": {
+  "3.5.10 (Java 17) feather=n/a": {
+   "launches": 5,
+   "session_ms": 1306,
+   "first_query_ms": 1946,
+   "session_range": [
+    1160,
+    1900
+   ],
+   "first_query_range": [
+    1762,
+    2073
+   ]
+  },
+  "4.0.5 (Java 17) feather=n/a": {
+   "launches": 5,
+   "session_ms": 2335,
+   "first_query_ms": 1851,
+   "session_range": [
+    2198,
+    2893
+   ],
+   "first_query_range": [
+    1734,
+    2294
+   ]
+  },
+  "4.1.4 (Java 17) feather=n/a": {
+   "launches": 5,
+   "session_ms": 2377,
+   "first_query_ms": 1793,
+   "session_range": [
+    2370,
+    3058
+   ],
+   "first_query_range": [
+    1768,
+    2036
+   ]
+  },
+  "4.2.1 (Java 17) feather=n/a": {
+   "launches": 5,
+   "session_ms": 2538,
+   "first_query_ms": 1845,
+   "session_range": [
+    2454,
+    3100
+   ],
+   "first_query_range": [
+    1750,
+    2102
+   ]
+  },
+  "4.3.0 (Java 17) feather=off": {
+   "launches": 5,
+   "session_ms": 2592,
+   "first_query_ms": 1932,
+   "session_range": [
+    2512,
+    2654
+   ],
+   "first_query_range": [
+    1815,
+    2006
+   ]
+  },
+  "4.3.0 (Java 17) feather=on": {
+   "launches": 5,
+   "session_ms": 2628,
+   "first_query_ms": 1619,
+   "session_range": [
+    2405,
+    2715
+   ],
+   "first_query_range": [
+    1523,
+    1704
+   ]
+  },
+  "4.3.0 (Java 21) feather=off": {
+   "launches": 5,
+   "session_ms": 2631,
+   "first_query_ms": 1847,
+   "session_range": [
+    2471,
+    2697
+   ],
+   "first_query_range": [
+    1748,
+    1900
+   ]
+  },
+  "4.3.0 (Java 21) feather=on": {
+   "launches": 5,
+   "session_ms": 2588,
+   "first_query_ms": 1573,
+   "session_range": [
+    2425,
+    2735
+   ],
+   "first_query_range": [
+    1506,
+    1655
+   ]
+  },
+  "master (Java 21) feather=off": {
+   "launches": 5,
+   "session_ms": 2477,
+   "first_query_ms": 1972,
+   "session_range": [
+    2308,
+    2550
+   ],
+   "first_query_range": [
+    1858,
+    2023
+   ]
+  },
+  "master (Java 21) feather=on": {
+   "launches": 5,
+   "session_ms": 2454,
+   "first_query_ms": 1741,
+   "session_range": [
+    2335,
+    2616
+   ],
+   "first_query_range": [
+    1706,
+    1770
+   ]
+  },
+  "4.3.0 (Java 17) local-profile feather=on": {
+   "launches": 5,
+   "session_ms": 2690,
+   "first_query_ms": 1621,
+   "session_range": [
+    2634,
+    2752
+   ],
+   "first_query_range": [
+    1574,
+    1846
+   ]
+  },
+  "master (Java 21) local-profile feather=on": {
+   "launches": 5,
+   "session_ms": 2502,
+   "first_query_ms": 1813,
+   "session_range": [
+    2466,
+    2838
+   ],
+   "first_query_range": [
+    1733,
+    2040
+   ]
+  }
+ },
+ "warm": {
+  "4.3.0 (Java 17) local-profile feather=off": {
+   "group by": {
+    "ms": 65.0,
+    "exchanges": 1
+   },
+   "group by, order by": {
+    "ms": 75.9,
+    "exchanges": 2
+   },
+   "rank per store": {
+    "ms": 75.4,
+    "exchanges": 2
+   },
+   "distinct, group, order": {
+    "ms": 78.1,
+    "exchanges": 3
+   },
+   "rollup, order by": {
+    "ms": 72.7,
+    "exchanges": 2
+   },
+   "sum of five shapes": {
+    "ms": 367.1
+   }
+  },
+  "4.3.0 (Java 17) local-profile feather=on": {
+   "group by": {
+    "ms": 54.0,
+    "exchanges": 0
+   },
+   "group by, order by": {
+    "ms": 52.0,
+    "exchanges": 0
+   },
+   "rank per store": {
+    "ms": 51.4,
+    "exchanges": 0
+   },
+   "distinct, group, order": {
+    "ms": 47.0,
+    "exchanges": 0
+   },
+   "rollup, order by": {
+    "ms": 48.1,
+    "exchanges": 0
+   },
+   "sum of five shapes": {
+    "ms": 252.5
+   }
+  },
+  "4.3.0 (Java 17) local-profile feather=n/a": {
+   "SELECT 1": {
+    "ms": 7.8,
+    "exchanges": 0
+   },
+   "sum of five shapes": {
+    "ms": 0
+   }
+  },
+  "master (Java 21) local-profile feather=off": {
+   "group by": {
+    "ms": 60.3,
+    "exchanges": 1
+   },
+   "group by, order by": {
+    "ms": 67.5,
+    "exchanges": 2
+   },
+   "rank per store": {
+    "ms": 67.5,
+    "exchanges": 2
+   },
+   "distinct, group, order": {
+    "ms": 68.9,
+    "exchanges": 3
+   },
+   "rollup, order by": {
+    "ms": 60.7,
+    "exchanges": 2
+   },
+   "sum of five shapes": {
+    "ms": 324.9
+   }
+  },
+  "master (Java 21) local-profile feather=on": {
+   "group by": {
+    "ms": 50.7,
+    "exchanges": 0
+   },
+   "group by, order by": {
+    "ms": 47.4,
+    "exchanges": 0
+   },
+   "rank per store": {
+    "ms": 48.9,
+    "exchanges": 0
+   },
+   "distinct, group, order": {
+    "ms": 44.6,
+    "exchanges": 0
+   },
+   "rollup, order by": {
+    "ms": 46.5,
+    "exchanges": 0
+   },
+   "sum of five shapes": {
+    "ms": 238.1
+   }
+  },
+  "master (Java 21) local-profile feather=n/a": {
+   "SELECT 1": {
+    "ms": 5.6,
+    "exchanges": 0
+   },
+   "sum of five shapes": {
+    "ms": 0
+   }
+  },
+  "3.5.10 (Java 17) feather=n/a": {
+   "group by": {
+    "ms": 58.4,
+    "exchanges": 1
+   },
+   "group by, order by": {
+    "ms": 64.7,
+    "exchanges": 2
+   },
+   "rank per store": {
+    "ms": 76.1,
+    "exchanges": 2
+   },
+   "distinct, group, order": {
+    "ms": 75.7,
+    "exchanges": 3
+   },
+   "rollup, order by": {
+    "ms": 80.8,
+    "exchanges": 2
+   },
+   "SELECT 1": {
+    "ms": 6.7,
+    "exchanges": 0
+   },
+   "sum of five shapes": {
+    "ms": 355.7
+   }
+  },
+  "4.0.5 (Java 17) feather=n/a": {
+   "group by": {
+    "ms": 70.7,
+    "exchanges": 1
+   },
+   "group by, order by": {
+    "ms": 79.3,
+    "exchanges": 2
+   },
+   "rank per store": {
+    "ms": 90.3,
+    "exchanges": 2
+   },
+   "distinct, group, order": {
+    "ms": 87.7,
+    "exchanges": 3
+   },
+   "rollup, order by": {
+    "ms": 91.3,
+    "exchanges": 2
+   },
+   "SELECT 1": {
+    "ms": 7.5,
+    "exchanges": 0
+   },
+   "sum of five shapes": {
+    "ms": 419.3
+   }
+  },
+  "4.1.4 (Java 17) feather=n/a": {
+   "group by": {
+    "ms": 71.1,
+    "exchanges": 1
+   },
+   "group by, order by": {
+    "ms": 80.2,
+    "exchanges": 2
+   },
+   "rank per store": {
+    "ms": 89.7,
+    "exchanges": 2
+   },
+   "distinct, group, order": {
+    "ms": 85.4,
+    "exchanges": 3
+   },
+   "rollup, order by": {
+    "ms": 92.8,
+    "exchanges": 2
+   },
+   "SELECT 1": {
+    "ms": 7.7,
+    "exchanges": 0
+   },
+   "sum of five shapes": {
+    "ms": 419.2
+   }
+  },
+  "4.2.1 (Java 17) feather=n/a": {
+   "group by": {
+    "ms": 75.0,
+    "exchanges": 1
+   },
+   "group by, order by": {
+    "ms": 85.2,
+    "exchanges": 2
+   },
+   "rank per store": {
+    "ms": 91.8,
+    "exchanges": 2
+   },
+   "distinct, group, order": {
+    "ms": 91.8,
+    "exchanges": 3
+   },
+   "rollup, order by": {
+    "ms": 94.4,
+    "exchanges": 2
+   },
+   "SELECT 1": {
+    "ms": 7.5,
+    "exchanges": 0
+   },
+   "sum of five shapes": {
+    "ms": 438.2
+   }
+  },
+  "4.3.0 (Java 17) feather=off": {
+   "group by": {
+    "ms": 70.6,
+    "exchanges": 1
+   },
+   "group by, order by": {
+    "ms": 83.5,
+    "exchanges": 2
+   },
+   "rank per store": {
+    "ms": 88.9,
+    "exchanges": 2
+   },
+   "distinct, group, order": {
+    "ms": 92.2,
+    "exchanges": 3
+   },
+   "rollup, order by": {
+    "ms": 95.3,
+    "exchanges": 2
+   },
+   "sum of five shapes": {
+    "ms": 430.5
+   }
+  },
+  "4.3.0 (Java 17) feather=on": {
+   "group by": {
+    "ms": 56.5,
+    "exchanges": 0
+   },
+   "group by, order by": {
+    "ms": 54.2,
+    "exchanges": 0
+   },
+   "rank per store": {
+    "ms": 54.0,
+    "exchanges": 0
+   },
+   "distinct, group, order": {
+    "ms": 50.2,
+    "exchanges": 0
+   },
+   "rollup, order by": {
+    "ms": 49.7,
+    "exchanges": 0
+   },
+   "sum of five shapes": {
+    "ms": 264.6
+   }
+  },
+  "4.3.0 (Java 17) feather=n/a": {
+   "SELECT 1": {
+    "ms": 9.1,
+    "exchanges": 0
+   },
+   "sum of five shapes": {
+    "ms": 0
+   }
+  },
+  "4.3.0 (Java 21) feather=off": {
+   "group by": {
+    "ms": 70.3,
+    "exchanges": 1
+   },
+   "group by, order by": {
+    "ms": 77.0,
+    "exchanges": 2
+   },
+   "rank per store": {
+    "ms": 88.0,
+    "exchanges": 2
+   },
+   "distinct, group, order": {
+    "ms": 96.2,
+    "exchanges": 3
+   },
+   "rollup, order by": {
+    "ms": 103.4,
+    "exchanges": 2
+   },
+   "sum of five shapes": {
+    "ms": 434.9
+   }
+  },
+  "4.3.0 (Java 21) feather=on": {
+   "group by": {
+    "ms": 53.4,
+    "exchanges": 0
+   },
+   "group by, order by": {
+    "ms": 49.7,
+    "exchanges": 0
+   },
+   "rank per store": {
+    "ms": 54.2,
+    "exchanges": 0
+   },
+   "distinct, group, order": {
+    "ms": 55.5,
+    "exchanges": 0
+   },
+   "rollup, order by": {
+    "ms": 59.9,
+    "exchanges": 0
+   },
+   "sum of five shapes": {
+    "ms": 272.7
+   }
+  },
+  "4.3.0 (Java 21) feather=n/a": {
+   "SELECT 1": {
+    "ms": 9.1,
+    "exchanges": 0
+   },
+   "sum of five shapes": {
+    "ms": 0
+   }
+  },
+  "master (Java 21) feather=off": {
+   "group by": {
+    "ms": 65.2,
+    "exchanges": 1
+   },
+   "group by, order by": {
+    "ms": 76.0,
+    "exchanges": 2
+   },
+   "rank per store": {
+    "ms": 92.0,
+    "exchanges": 2
+   },
+   "distinct, group, order": {
+    "ms": 93.1,
+    "exchanges": 3
+   },
+   "rollup, order by": {
+    "ms": 85.2,
+    "exchanges": 2
+   },
+   "sum of five shapes": {
+    "ms": 411.5
+   }
+  },
+  "master (Java 21) feather=on": {
+   "group by": {
+    "ms": 51.0,
+    "exchanges": 0
+   },
+   "group by, order by": {
+    "ms": 52.3,
+    "exchanges": 0
+   },
+   "rank per store": {
+    "ms": 58.3,
+    "exchanges": 0
+   },
+   "distinct, group, order": {
+    "ms": 55.6,
+    "exchanges": 0
+   },
+   "rollup, order by": {
+    "ms": 50.4,
+    "exchanges": 0
+   },
+   "sum of five shapes": {
+    "ms": 267.6
+   }
+  },
+  "master (Java 21) feather=n/a": {
+   "SELECT 1": {
+    "ms": 5.7,
+    "exchanges": 0
+   },
+   "sum of five shapes": {
+    "ms": 0
+   }
+  }
+ },
+ "suite": {
+  "4.3.0 (Java 17) local-profile list feather=on": {
+   "total_s": 24.1,
+   "per_case_ms": 120.3,
+   "arrow_conf": "true"
+  },
+  "4.3.0 (Java 17) local-profile pandas feather=on": {
+   "total_s": 6.1,
+   "per_case_ms": 30.7,
+   "arrow_conf": "true"
+  },
+  "master (Java 21) local-profile list feather=on": {
+   "total_s": 15.3,
+   "per_case_ms": 76.7,
+   "arrow_conf": "true"
+  },
+  "master (Java 21) local-profile pandas feather=on": {
+   "total_s": 6.0,
+   "per_case_ms": 29.9,
+   "arrow_conf": "true"
+  },
+  "3.5.10 (Java 17) list feather=n/a": {
+   "total_s": 34.3,
+   "per_case_ms": 171.6,
+   "arrow_conf": "false"
+  },
+  "3.5.10 (Java 17) pandas feather=n/a": {
+   "total_s": 34.9,
+   "per_case_ms": 174.5,
+   "arrow_conf": "false"
+  },
+  "4.0.5 (Java 17) list feather=n/a": {
+   "total_s": 45.6,
+   "per_case_ms": 228.0,
+   "arrow_conf": "false"
+  },
+  "4.0.5 (Java 17) pandas feather=n/a": {
+   "total_s": 42.8,
+   "per_case_ms": 213.9,
+   "arrow_conf": "false"
+  },
+  "4.1.4 (Java 17) list feather=n/a": {
+   "total_s": 44.2,
+   "per_case_ms": 221.2,
+   "arrow_conf": "false"
+  },
+  "4.1.4 (Java 17) pandas feather=n/a": {
+   "total_s": 44.6,
+   "per_case_ms": 223.0,
+   "arrow_conf": "false"
+  },
+  "4.2.1 (Java 17) list feather=n/a": {
+   "total_s": 25.3,
+   "per_case_ms": 126.6,
+   "arrow_conf": "true"
+  },
+  "4.2.1 (Java 17) pandas feather=n/a": {
+   "total_s": 13.3,
+   "per_case_ms": 66.6,
+   "arrow_conf": "true"
+  },
+  "4.3.0 (Java 17) list feather=off": {
+   "total_s": 25.3,
+   "per_case_ms": 126.5,
+   "arrow_conf": "true"
+  },
+  "4.3.0 (Java 17) list feather=on": {
+   "total_s": 25.2,
+   "per_case_ms": 125.9,
+   "arrow_conf": "true"
+  },
+  "4.3.0 (Java 17) pandas feather=off": {
+   "total_s": 13.2,
+   "per_case_ms": 66.2,
+   "arrow_conf": "true"
+  },
+  "4.3.0 (Java 17) pandas feather=on": {
+   "total_s": 6.4,
+   "per_case_ms": 32.2,
+   "arrow_conf": "true"
+  },
+  "4.3.0 (Java 21) list feather=off": {
+   "total_s": 25.5,
+   "per_case_ms": 127.5,
+   "arrow_conf": "true"
+  },
+  "4.3.0 (Java 21) list feather=on": {
+   "total_s": 26.1,
+   "per_case_ms": 130.7,
+   "arrow_conf": "true"
+  },
+  "4.3.0 (Java 21) pandas feather=off": {
+   "total_s": 15.2,
+   "per_case_ms": 76.0,
+   "arrow_conf": "true"
+  },
+  "4.3.0 (Java 21) pandas feather=on": {
+   "total_s": 6.9,
+   "per_case_ms": 34.4,
+   "arrow_conf": "true"
+  },
+  "master (Java 21) list feather=off": {
+   "total_s": 16.7,
+   "per_case_ms": 83.3,
+   "arrow_conf": "true"
+  },
+  "master (Java 21) list feather=on": {
+   "total_s": 16.5,
+   "per_case_ms": 82.4,
+   "arrow_conf": "true"
+  },
+  "master (Java 21) pandas feather=off": {
+   "total_s": 12.8,
+   "per_case_ms": 63.9,
+   "arrow_conf": "true"
+  },
+  "master (Java 21) pandas feather=on": {
+   "total_s": 6.7,
+   "per_case_ms": 33.6,
+   "arrow_conf": "true"
+  }
+ },
+ "pandas_io": {
+  "3.5.10 (Java 17) default": {
+   "median_ms": 2420.8,
+   "arrow_conf": "false",
+   "rows": 200000
+  },
+  "3.5.10 (Java 17) arrow": {
+   "median_ms": 517.2,
+   "arrow_conf": "true",
+   "rows": 200000
+  },
+  "4.0.5 (Java 17) default": {
+   "median_ms": 2436.1,
+   "arrow_conf": "false",
+   "rows": 200000
+  },
+  "4.0.5 (Java 17) arrow": {
+   "median_ms": 291.5,
+   "arrow_conf": "true",
+   "rows": 200000
+  },
+  "4.1.4 (Java 17) default": {
+   "median_ms": 2527.0,
+   "arrow_conf": "false",
+   "rows": 200000
+  },
+  "4.1.4 (Java 17) arrow": {
+   "median_ms": 292.8,
+   "arrow_conf": "true",
+   "rows": 200000
+  },
+  "4.2.1 (Java 17) default": {
+   "median_ms": 313.1,
+   "arrow_conf": "true",
+   "rows": 200000
+  },
+  "4.2.1 (Java 17) arrow": {
+   "median_ms": 302.2,
+   "arrow_conf": "true",
+   "rows": 200000
+  },
+  "4.3.0 (Java 17) default": {
+   "median_ms": 291.9,
+   "arrow_conf": "true",
+   "rows": 200000
+  },
+  "4.3.0 (Java 17) arrow": {
+   "median_ms": 289.3,
+   "arrow_conf": "true",
+   "rows": 200000
+  },
+  "4.3.0 (Java 21) default": {
+   "median_ms": 206.8,
+   "arrow_conf": "true",
+   "rows": 200000
+  },
+  "4.3.0 (Java 21) arrow": {
+   "median_ms": 199.6,
+   "arrow_conf": "true",
+   "rows": 200000
+  },
+  "master (Java 21) default": {
+   "median_ms": 210.9,
+   "arrow_conf": "true",
+   "rows": 200000
+  },
+  "master (Java 21) arrow": {
+   "median_ms": 212.7,
+   "arrow_conf": "true",
+   "rows": 200000
+  }
+ },
+ "cache": {
+  "4.3.0 (Java 17) default": {
+   "build_ms": 1522,
+   "cached_mb": 34.6,
+   "agg_ms": 95.3,
+   "toArrow_ms": 146.8
+  },
+  "4.3.0 (Java 17) arrow": {
+   "build_ms": 1287,
+   "cached_mb": 69.4,
+   "agg_ms": 92.4,
+   "toArrow_ms": 145.6
+  },
+  "master (Java 21) default": {
+   "build_ms": 1611,
+   "cached_mb": 34.6,
+   "agg_ms": 81.2,
+   "toArrow_ms": 131.7
+  },
+  "master (Java 21) arrow": {
+   "build_ms": 1307,
+   "cached_mb": 69.4,
+   "agg_ms": 79.1,
+   "toArrow_ms": 139.8
+  }
+ },
+ "pipelined": {
+  "4.3.0 (Java 21) off rows=1000000": {
+   "median_ms": 77.1,
+   "pipelined_exchanges": 0
+  },
+  "master (Java 21) off rows=1000000": {
+   "median_ms": 70.6,
+   "pipelined_exchanges": 0
+  },
+  "master (Java 21) on rows=1000000": {
+   "median_ms": 61.9,
+   "pipelined_exchanges": 2
+  },
+  "4.3.0 (Java 21) off rows=10000000": {
+   "median_ms": 91.5,
+   "pipelined_exchanges": 0
+  },
+  "master (Java 21) off rows=10000000": {
+   "median_ms": 90.8,
+   "pipelined_exchanges": 0
+  },
+  "master (Java 21) on rows=10000000": {
+   "median_ms": 80.4,
+   "pipelined_exchanges": 2
+  },
+  "4.3.0 (Java 21) off rows=100000000": {
+   "median_ms": 324.4,
+   "pipelined_exchanges": 0
+  },
+  "master (Java 21) off rows=100000000": {
+   "median_ms": 308.9,
+   "pipelined_exchanges": 0
+  },
+  "master (Java 21) on rows=100000000": {
+   "median_ms": 309.1,
+   "pipelined_exchanges": 2
+  }
+ },
+ "connect_cold": {
+  "4.3.0": {
+   "clients": 5,
+   "total_ms": 499,
+   "import_ms": 51,
+   "session_ms": 221,
+   "first_query_ms": 217
+  },
+  "4.0.5": {
+   "clients": 5,
+   "total_ms": 531,
+   "import_ms": 93,
+   "session_ms": 179,
+   "first_query_ms": 241
+  },
+  "4.1.4": {
+   "clients": 5,
+   "total_ms": 511,
+   "import_ms": 86,
+   "session_ms": 177,
+   "first_query_ms": 248
+  },
+  "4.2.1": {
+   "clients": 5,
+   "total_ms": 513,
+   "import_ms": 52,
+   "session_ms": 218,
+   "first_query_ms": 231
+  },
+  "master": {
+   "clients": 5,
+   "total_ms": 502,
+   "import_ms": 71,
+   "session_ms": 217,
+   "first_query_ms": 218
+  }
+ },
+ "reuse_local_connect": {
+  "4.3.0": {
+   "first_launch_total_ms": 5653,
+   "later_launches": 10,
+   "later_total_ms": 542.0,
+   "later_range": [
+    491,
+    598
+   ]
+  },
+  "master": {
+   "first_launch_total_ms": 7681,
+   "later_launches": 10,
+   "later_total_ms": 494.5,
+   "later_range": [
+    456,
+    560
+   ]
+  }
+ }
+}

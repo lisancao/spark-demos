@@ -1,0 +1,4 @@
+*.log
+results/*.log
+anim/*/renders/
+__pycache__/

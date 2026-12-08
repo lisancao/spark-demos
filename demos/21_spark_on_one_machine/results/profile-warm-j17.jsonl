@@ -1,0 +1,11 @@
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "group by", "feather": "off", "exchanges": 1, "median_ms": 65.0, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "group by", "feather": "on", "exchanges": 0, "median_ms": 54.0, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "group by, order by", "feather": "off", "exchanges": 2, "median_ms": 75.9, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "group by, order by", "feather": "on", "exchanges": 0, "median_ms": 52.0, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "rank per store", "feather": "off", "exchanges": 2, "median_ms": 75.4, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "rank per store", "feather": "on", "exchanges": 0, "median_ms": 51.4, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "distinct, group, order", "feather": "off", "exchanges": 3, "median_ms": 78.1, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "distinct, group, order", "feather": "on", "exchanges": 0, "median_ms": 47.0, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "rollup, order by", "feather": "off", "exchanges": 2, "median_ms": 72.7, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "rollup, order by", "feather": "on", "exchanges": 0, "median_ms": 48.1, "reps": 40}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": true, "test": "warm", "query": "SELECT 1", "feather": "n/a", "exchanges": 0, "median_ms": 7.8, "reps": 40}

@@ -1,0 +1,2 @@
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": true, "test": "suite", "source": "list", "feather": "on", "arrow_conf": "true", "cases": 200, "total_ms": 15341, "per_case_ms": 76.7}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": true, "test": "suite", "source": "pandas", "feather": "on", "arrow_conf": "true", "cases": 200, "total_ms": 5972, "per_case_ms": 29.9}

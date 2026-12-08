@@ -1,0 +1,11 @@
+{"spark": "4.3.0", "test": "reuse_cold", "reuse": "1", "import_ms": 55, "session_ms": 3143, "first_query_ms": 2456, "total_ms": 5653, "rows": 8}
+{"spark": "4.3.0", "test": "reuse_cold", "reuse": "1", "import_ms": 53, "session_ms": 252, "first_query_ms": 292, "total_ms": 598, "rows": 8}
+{"spark": "4.3.0", "test": "reuse_cold", "reuse": "1", "import_ms": 52, "session_ms": 246, "first_query_ms": 253, "total_ms": 551, "rows": 8}
+{"spark": "4.3.0", "test": "reuse_cold", "reuse": "1", "import_ms": 51, "session_ms": 221, "first_query_ms": 282, "total_ms": 554, "rows": 8}
+{"spark": "4.3.0", "test": "reuse_cold", "reuse": "1", "import_ms": 53, "session_ms": 253, "first_query_ms": 251, "total_ms": 557, "rows": 8}
+{"spark": "4.3.0", "test": "reuse_cold", "reuse": "1", "import_ms": 52, "session_ms": 226, "first_query_ms": 216, "total_ms": 494, "rows": 8}
+{"spark": "4.3.0", "test": "reuse_cold", "reuse": "1", "import_ms": 50, "session_ms": 220, "first_query_ms": 221, "total_ms": 491, "rows": 8}
+{"spark": "4.3.0", "test": "reuse_cold", "reuse": "1", "import_ms": 54, "session_ms": 215, "first_query_ms": 223, "total_ms": 493, "rows": 8}
+{"spark": "4.3.0", "test": "reuse_cold", "reuse": "1", "import_ms": 52, "session_ms": 217, "first_query_ms": 230, "total_ms": 499, "rows": 8}
+{"spark": "4.3.0", "test": "reuse_cold", "reuse": "1", "import_ms": 53, "session_ms": 273, "first_query_ms": 207, "total_ms": 533, "rows": 8}
+{"spark": "4.3.0", "test": "reuse_cold", "reuse": "1", "import_ms": 56, "session_ms": 314, "first_query_ms": 219, "total_ms": 589, "rows": 8}

@@ -24,6 +24,7 @@ Each demo keeps the runnable code, exact environment, prose, recorded results, a
 | 14 | [Real-Time Mode](demos/14_real_time_mode/) | A bookshop recommender built from micro-batch basics through stateful `transformWithState`, pipelined shuffle, timers, and measured Real-Time Mode latency | 4.3.0 | Verified |
 | 16 | [Apache Spark 4.3 feature guide](demos/16_spark_43_guide/) | Runnable examples for Project Feather, Spark Connect operations, Auto CDC, `DataFrame.zip`, UDF transpilation, ASOF JOIN, `JSON_TABLE`, VARIANT edits, nanosecond timestamps, and archive reads | 4.3.0 | Verified |
 | 20 | [UDFs and UDTFs](demos/20_udfs_and_udtfs/) | Scalar, aggregate and table functions in PySpark, SQL, Scala and Java on one ghost kitchen's orders, with the plan operator that runs each: SQL functions inlined, `ArrowEvalPython`, `ArrowAggregatePython`, `ArrowEvalPythonUDTF`, `TABLE` arguments with `PARTITION BY`, `analyze()`, a Hive `GenericUDTF` | 4.3.0 | Verified |
+| 21 | [Spark on one machine](demos/21_spark_on_one_machine/) | The same local work (first query, small queries, a tiny-DataFrame test suite, pandas round trips, Spark Connect cold start, the Arrow cache, local repartition) on every line from 3.5 to 4.3 and master, before and after Project Feather | 3.5.10 to 4.3.0, master `8c456f4` | Verified |
 
 “Verified” means the demo directory records the environment and checks that were run. It does not imply compatibility with later Spark releases. Release-candidate results remain labeled with the exact artifact used.
 

@@ -1,0 +1,4 @@
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "cache", "serializer": "default", "build_ms": 1522, "cached_mb": 34.6, "agg_ms": 95.3, "toArrow_ms": 146.8}
+{"spark": "4.3.0", "java": "17.0.21.1", "python": "3.11.15", "local_profile": false, "test": "cache", "serializer": "arrow", "build_ms": 1287, "cached_mb": 69.4, "agg_ms": 92.4, "toArrow_ms": 145.6}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "cache", "serializer": "default", "build_ms": 1611, "cached_mb": 34.6, "agg_ms": 81.2, "toArrow_ms": 131.7}
+{"spark": "5.0.0.dev0", "java": "21.0.13.1", "python": "3.11.15", "local_profile": false, "test": "cache", "serializer": "arrow", "build_ms": 1307, "cached_mb": 69.4, "agg_ms": 79.1, "toArrow_ms": 139.8}
