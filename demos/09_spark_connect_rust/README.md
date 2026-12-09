@@ -1,7 +1,7 @@
 # Spark Connect from Rust, with DuckDB 2.0 and Polars
 
 A walkthrough of the official [Apache Spark Connect client for Rust](https://github.com/apache/spark-connect-rust)
-(crate `apache-spark-connect` 4.2.0, docs at [apache.github.io/spark-connect-rust](https://apache.github.io/spark-connect-rust/)).
+(crate `apache-spark-connect` 4.3.0, docs at [apache.github.io/spark-connect-rust](https://apache.github.io/spark-connect-rust/)).
 Spark Connect returns results as Arrow record batches, and DuckDB and Polars both consume Arrow, so one
 Rust program can let Spark do the cluster-sized work and finish the job locally without a file in
 between. The program takes one query through all three engines and back:
@@ -10,7 +10,7 @@ between. The program takes one query through all three engines and back:
    hash functions; nothing is downloaded.
 2. **Spark -> Rust.** One city's orders (1.67M rows) come back as arrow-rs `RecordBatch`es via
    `collect_record_batches()`, as Arrow IPC via `to_arrow()`, and as `Row`s via `collect()`, each timed.
-3. **DuckDB 2.0 reads the IPC bytes.** The client is built on arrow-rs 58 and duckdb-rs for DuckDB 2.0 on
+3. **DuckDB 2.0 reads the IPC bytes.** The client is built on arrow-rs 59 and duckdb-rs for DuckDB 2.0 on
    arrow-rs 60, so their `RecordBatch`es are different Rust types; the `to_arrow()` bytes are the hand-off.
    arrow 60 decodes them, DuckDB registers the batch without a copy (`vtab-arrow`; each scan still converts
    the vectors it reads), and runs an ASOF JOIN against a surge schedule that exists only in the client
@@ -32,7 +32,7 @@ walks through it is on [systemsnull.net](https://systemsnull.net/posts/data-engi
 | Rust 1.98+ | polars 0.55 uses std APIs newer than 1.92 (`std::hint::cold_path`). `rust-toolchain.toml` pins it, so `rustup` fetches it on its own | nothing to do with rustup |
 | `protoc` | the client compiles the Spark Connect `.proto` files at build time | `apt-get install protobuf-compiler` / `brew install protobuf` |
 | C++ toolchain + CMake | DuckDB is built from source (`bundled`); the first build takes several minutes | `apt-get install build-essential cmake` / `brew install cmake` |
-| Docker | the Spark 4.2.0 Connect server in `compose.yaml` (or point `SPARK_REMOTE` at any Spark 4.2+ Connect server) | |
+| Docker | the Spark 4.3.0 Connect server in `compose.yaml` (or point `SPARK_REMOTE` at any Spark 4.3+ Connect server) | |
 
 `Cargo.toml` is the part to copy exactly. The feature lists on `polars` and `duckdb` are each there
 because the build or the first run fails without them (`timezones`, for instance, is needed to print any
@@ -41,12 +41,93 @@ timestamp column that came from Spark).
 ## Run it
 
 ```sh
-docker compose up -d --wait                       # Spark 4.2.0 Connect server on sc://localhost:15002
+docker compose up -d --wait                       # Spark 4.3.0 Connect server on sc://localhost:15002
 SPARK_REMOTE=sc://localhost:15002 cargo run --release
+SPARK_REMOTE=sc://localhost:15002 cargo run --release --example asof_on_spark   # the 4.3.0 additions
 docker compose down -v
 ```
 
 `CONNECT_PORT` and `UI_PORT` change the published ports if 15002 or 4040 is taken.
+
+## 4.3.0: Arrow into Spark, and `as_of_join`
+
+Crate 4.3.0 added the two things this demo had to work around. `examples/asof_on_spark.rs` uses both:
+
+1. **`create_dataframe_from_arrow`.** DuckDB builds a surge schedule for all twelve cities (1,440 rows), and
+   its Arrow batches become a Spark DataFrame with no `Row`s in between. DuckDB is on arrow-rs 60 and the
+   client on 59, so the batches still cross as IPC stream bytes (`arrow59` in `Cargo.toml`).
+2. **`as_of_join`.** One city's 1,667,285 orders, each joined to the last surge block that started at or
+   before it, server side. It matches DuckDB's ASOF JOIN from the main program exactly (same orders, same
+   surged revenue).
+3. **The same answer for all 20M orders with an equi-join.** The blocks are regular (every six hours from
+   UTC midnight), so `floor(unix_seconds(ts) / 21600)` names an order's block and an ordinary join finds it.
+4. The daily rollup (360 rows) comes back into Polars.
+
+Three runs against the compose server (Spark 4.3.0 image, 4 GB driver), medians:
+`create_dataframe_from_arrow` + count 62 ms; `as_of_join` over 1.67M orders + sum 16.4 s; equi-join over
+20M orders + rollup to Arrow 844 ms. For comparison, DuckDB's ASOF JOIN on the same 1.67M orders takes
+about 150 ms on a native table (the main program's timings).
+
+What running it taught us:
+
+- **Spark 4.3's as-of join is a rewrite, not an operator.** `explain()` shows a join on the equality
+  condition, a nested-loop join on the inequality and a `min_by` aggregate to keep the nearest row. It is
+  correct, and fine for a small left side; for millions of rows, use DuckDB's ASOF JOIN on the reduced
+  slice, or an equi-join when the right side is regular. Over all 20M orders with only `city` as the key,
+  a server with the default 1 GB driver ran out of memory.
+- **An as-of join keeps both sides' key columns**, even when they share a name (PySpark's `_joinAsOf`
+  does the same), so the example renames the schedule's `city` and joins with `on`.
+- **Time zones, both sides.** DuckDB's `make_timestamptz(2025, 9, 1, 0, 0, 0)` means midnight in the
+  machine's zone; Spark correctly received 07:00 UTC and nothing matched. The schedule is built from
+  epoch seconds instead, and the example sets `spark.sql.session.timeZone` to UTC before bucketing.
+
+```
+== 1. DuckDB builds the surge schedule; Spark gets it as Arrow
+  DuckDB's Arrow schema: Field { "city": nullable Utf8 }, Field { "starts_at": nullable Timestamp(µs, "UTC") }, Field { "multiplier": nullable Float64 }
+  create_dataframe_from_arrow + count: 1440 rows in 45 ms
+root
+ |-- city: string (nullable = true)
+ |-- starts_at: timestamp (nullable = true)
+ |-- multiplier: double (nullable = true)
+
++----+-------------------+----------+
+|city|          starts_at|multiplier|
++----+-------------------+----------+
+| sfo|2025-09-01 00:00:00|       1.0|
+| sfo|2025-09-01 06:00:00|       1.0|
++----+-------------------+----------+
+
+
+== 2. Spark as_of_join: sfo's orders, each with the last surge block before it
+  as_of_join over 1.67M orders + sum: 16360 ms
+  PASS  sfo orders matched, Spark == DuckDB: 1667285 vs 1667285
+  PASS  sfo surged revenue, Spark as_of_join == DuckDB ASOF JOIN: 103926081.02 vs 103926081.03
+
+== 3. Spark, all 20M orders: the blocks are regular, so an equi-join on the block
+  join over 20M orders + daily rollup, to Arrow: 844 ms
+
+== 4. Polars: the 13914-byte result, best surge day per city
+shape: (12, 3)
+┌──────┬────────────┬────────┐
+│ city ┆ day        ┆ uplift │
+│ ---  ┆ ---        ┆ ---    │
+│ str  ┆ date       ┆ f64    │
+╞══════╪════════════╪════════╡
+│ atl  ┆ 2025-09-17 ┆ 1.1896 │
+│ aus  ┆ 2025-09-06 ┆ 1.1904 │
+│ bos  ┆ 2025-09-08 ┆ 1.1888 │
+│ chi  ┆ 2025-09-12 ┆ 1.1899 │
+│ den  ┆ 2025-09-17 ┆ 1.1898 │
+│ …    ┆ …          ┆ …      │
+│ nyc  ┆ 2025-09-29 ┆ 1.1894 │
+│ pdx  ┆ 2025-09-07 ┆ 1.1897 │
+│ phx  ┆ 2025-09-11 ┆ 1.1884 │
+│ sea  ┆ 2025-09-03 ┆ 1.1896 │
+│ sfo  ┆ 2025-09-08 ┆ 1.1897 │
+└──────┴────────────┴────────┘
+  PASS  every order matched a surge block: 20000000 of 20000000
+  PASS  sfo surged revenue, equi-join == as_of_join: 103926081.03 vs 103926081.02
+```
 
 ## Why not `to_polars()` and Polars 2.0
 
@@ -60,8 +141,8 @@ toolchain, so this demo uses the newest crate, 0.55.2.
 
 | Component | Version |
 |---|---|
-| Spark Connect server | 4.2.0 (`apache/spark:4.2.0-scala2.13-java21-python3-ubuntu`) |
-| `apache-spark-connect` (Rust client) | 4.2.0 (default features; uses arrow-rs 58.4.0 internally) |
+| Spark Connect server | 4.3.0 (`apache/spark:4.3.0-scala2.13-java21-python3-ubuntu`) |
+| `apache-spark-connect` (Rust client) | 4.3.0 (default features; uses arrow-rs 59 internally) |
 | `arrow` (arrow-rs) | 60.1.0 (the major `duckdb` 1.20000 is built on) |
 | `duckdb` (duckdb-rs) | 1.20000.1, DuckDB v2.0.0, features `bundled`, `vtab-arrow`, `appender-arrow` |
 | `polars` | 0.55.2 (newest on crates.io) |
@@ -70,21 +151,26 @@ toolchain, so this demo uses the newest crate, 0.55.2.
 ## A run
 
 ```
-Spark 4.2.0 at sc://localhost:15002
+Spark 4.3.0 at sc://localhost:15003
 DuckDB v2.0.0  polars 0.55.2
 
 == 1. Server side: synthetic orders in Spark (Parquet, session catalog)
-[13750000, chi, 1758087463000000, 57.66, 2, delivered]
-[13750001, pdx, 1758075370000000, 97.48, 6, delivered]
-[13750002, den, 1757036010000000, 58.35, 6, delivered]
-[13750003, pdx, 1757877161000000, 26.81, 3, delivered]
-[13750004, pdx, 1759120425000000, 94.3, 4, cancelled]
++--------+----+-------------------+------+-----+---------+
+|order_id|city|                 ts|amount|items|   status|
++--------+----+-------------------+------+-----+---------+
+|13750000| chi|2025-09-17 05:37:43| 57.66|    2|delivered|
+|13750001| pdx|2025-09-17 02:16:10| 97.48|    6|delivered|
+|13750002| den|2025-09-05 01:33:30| 58.35|    6|delivered|
+|13750003| pdx|2025-09-14 19:12:41| 26.81|    3|delivered|
+|13750004| pdx|2025-09-29 04:33:45|  94.3|    4|cancelled|
++--------+----+-------------------+------+-----+---------+
+
   orders: 20000000 rows
 
 == 2. Spark -> Rust: one city's orders, as Arrow batches and as Rows
   176 RecordBatches, 1667285 rows
   arrow-rs schema: Field { "order_id": nullable Int64 }, Field { "city": nullable Utf8 }, Field { "ts": nullable Timestamp(µs, "Etc/UTC") }, Field { "amount": nullable Float64 }, Field { "items": nullable Int32 }, Field { "status": nullable Utf8 }
-  as Arrow IPC: 77.3 MiB
+  as Arrow IPC: 76.1 MiB
   polars: 1667285 rows x 6 columns
   1667285 Rows via collect(); first: [13750009, sfo, 1757956566000000, 73, 5, refunded]
   PASS  Arrow rows == Spark count: 1667285
@@ -138,7 +224,13 @@ shape: (8, 6)
 +------+------------+------------+------------+
 
 == 6. DuckDB -> Spark: the surge rollup saved as a Spark table
-struct<day:date,orders:bigint,revenue:double,surged_revenue:double,avg_multiplier:double>
+root
+ |-- day: date (nullable = true)
+ |-- orders: long (nullable = true)
+ |-- revenue: double (nullable = true)
+ |-- surged_revenue: double (nullable = true)
+ |-- avg_multiplier: double (nullable = true)
+
   PASS  Spark table rows == DuckDB rows: 30
   PASS  Spark sum(surged_revenue) == DuckDB sum: 103926081.03 vs 103926081.02
 
@@ -160,7 +252,7 @@ struct<day:date,orders:bigint,revenue:double,surged_revenue:double,avg_multiplie
 | date (`date`) | `Date32` | `DATE` = 2026-10-18 | `date` = 2026-10-18 |
 | timestamp (`timestamp`) | `Timestamp(µs, "Etc/UTC")` | `TIMESTAMP WITH TIME ZONE` = 2026-10-18 12:34:56.789+00 | `datetime[μs, Etc/UTC]` = 2026-10-18 12:34:56.789 UTC |
 | timestamp_ntz (`timestamp_ntz`) | `Timestamp(µs)` | `TIMESTAMP` = 2026-10-18 12:34:56.789 | `datetime[μs]` = 2026-10-18 12:34:56.789 |
-| time (`time(6)`) | ERR [UNSUPPORTED_TIME_TYPE] [UNSUPPORTED_TIME_TYPE] The data type TIME is not supported. SQLSTATE: 0A000 |  | ERR [UNSUPPORTED_TIME_TYPE] [UNSUPPORTED_TIME_TYPE] The data type TIME is not supported. SQLSTATE: 0A000 |
+| time (`time(6)`) | ERR [UNSUPPORTED_TIME_TYPE] The data type TIME is not supported. SQLSTATE: 0A000 |  | ERR [UNSUPPORTED_TIME_TYPE] The data type TIME is not supported. SQLSTATE: 0A000 |
 | array<int> (`array<int>`) | `List(non-null Int32, field: 'element')` | `INTEGER[]` = [1, 2, 3] | `list[i32]` = [1, 2, 3] |
 | map<string,int> (`map<string,int>`) | `Map("entries": non-null Struct("key": non-null Utf8, "value": non-null Int32), unsorted)` | `MAP(VARCHAR, INTEGER)` = {a=1} | `list[struct[2]]` = [{"a",1}] |
 | struct<x:int,y:string> (`struct<x:int,y:string>`) | `Struct("x": non-null Int32, "y": non-null Utf8)` | `STRUCT(x INTEGER, y VARCHAR)` = {'x': 1, 'y': z} | `struct[2]` = {1,"z"} |
@@ -173,20 +265,20 @@ struct<day:date,orders:bigint,revenue:double,surged_revenue:double,avg_multiplie
 == Timings (ms)
 | step | ms |
 |---|---|
-| Spark: CREATE TABLE orders AS SELECT (20M rows, server side) | 4297 |
-| Spark -> Arrow: collect_record_batches() | 683 |
-| Spark -> Arrow IPC file: to_arrow() | 477 |
-| Arrow IPC -> Polars: IpcReader (client side only, 1.67M rows) | 72 |
-| Spark -> Rows: collect() | 1475 |
-| Arrow IPC -> arrow-rs 60: FileReader + concat_batches | 70 |
+| Spark: CREATE TABLE orders AS SELECT (20M rows, server side) | 4017 |
+| Spark -> Arrow: collect_record_batches() | 678 |
+| Spark -> Arrow IPC file: to_arrow() | 509 |
+| Arrow IPC -> Polars: IpcReader (client side only, 1.67M rows) | 75 |
+| Spark -> Rows: collect() | 792 |
+| Arrow IPC -> arrow-rs 60: FileReader + concat_batches | 75 |
 | Arrow -> DuckDB: register RecordBatch as view (no copy) | 1 |
-| DuckDB: count + sum through the Arrow table function (1.67M rows) | 65 |
-| DuckDB: CREATE TABLE AS SELECT from the Arrow view (one copy) | 146 |
-| DuckDB: count + sum on the native table | 1 |
-| DuckDB: ASOF JOIN + daily rollup through the Arrow table function -> Arrow | 1901 |
-| DuckDB: the same ASOF JOIN + rollup on the native table | 139 |
-| Spark -> Polars: to_arrow() + IpcReader | 695 |
-| Polars: sort + rolling_mean + pct_change over city | 5 |
+| DuckDB: count + sum through the Arrow table function (1.67M rows) | 66 |
+| DuckDB: CREATE TABLE AS SELECT from the Arrow view (one copy) | 147 |
+| DuckDB: count + sum on the native table | 2 |
+| DuckDB: ASOF JOIN + daily rollup through the Arrow table function -> Arrow | 1961 |
+| DuckDB: the same ASOF JOIN + rollup on the native table | 151 |
+| Spark -> Polars: to_arrow() + IpcReader | 650 |
+| Polars: sort + rolling_mean + pct_change over city | 6 |
 | Polars -> IPC bytes -> arrow-rs -> DuckDB view | 1 |
-| Arrow -> Rows -> create_dataframe -> saveAsTable | 157 |
+| Arrow -> Rows -> create_dataframe -> saveAsTable | 137 |
 ```

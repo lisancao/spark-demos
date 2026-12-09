@@ -6,12 +6,18 @@ publish = false
 
 [dependencies]
 # The official Apache Spark Connect client for Rust. The crate version tracks the Spark
-# release it speaks (4.2.x -> Spark 4.2.0+). Its `polars` feature is left off: it builds
-# to_polars() against polars 0.54, and this demo uses a newer polars.
-spark-connect = { package = "apache-spark-connect", version = "4.2" }
+# release it speaks (4.3.x -> Spark 4.3.0+; 4.3.0 adds as_of_join and create_dataframe_from_arrow),
+# so it is pinned exactly: a plain "4.3" would also accept a later 4.x that wants a newer server.
+# Its `polars` feature is left off: it builds to_polars() against polars 0.54, and this demo uses
+# a newer polars.
+spark-connect = { package = "apache-spark-connect", version = "=4.3.0" }
 
-# arrow-rs at DuckDB 2.0's major (60). The client is on arrow 58 internally; results cross
-# over as Arrow IPC bytes from DataFrame::to_arrow(), which any arrow-rs major can read.
+# arrow-rs at the client's major (59). Batches going INTO Spark (create_dataframe_from_arrow)
+# must be this Arrow type, so the example reads DuckDB's IPC bytes back with it.
+arrow59 = { package = "arrow", version = "59" }
+
+# arrow-rs at DuckDB 2.0's major (60). Results cross over as Arrow IPC bytes from
+# DataFrame::to_arrow(), which any arrow-rs major can read.
 arrow = { version = "60", features = ["prettyprint"] }
 
 # duckdb-rs for DuckDB 2.0 (crate 1.20000.x), statically linked (`bundled`). `vtab-arrow`

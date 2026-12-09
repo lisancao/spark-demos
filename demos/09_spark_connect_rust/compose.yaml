@@ -1,10 +1,10 @@
-# A single-node Spark 4.2.0 Connect server (the official image, local[*] master) for the Rust
+# A single-node Spark 4.3.0 Connect server (the official image, local[*] master) for the Rust
 # client demo. The server binds all interfaces by default, so no address setting is needed. `docker compose up -d` then `SPARK_REMOTE=sc://localhost:15002 cargo run --release`.
 name: spark-connect-rust-demo
 
 services:
   spark-connect:
-    image: apache/spark:4.2.0-scala2.13-java21-python3-ubuntu
+    image: apache/spark:4.3.0-scala2.13-java21-python3-ubuntu
     # The session catalog lives in the server's memory, so the warehouse is emptied on every
     # start to match it; otherwise a restarted server finds the old table files with no table
     # and CREATE TABLE fails with LOCATION_ALREADY_EXISTS.
