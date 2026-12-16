@@ -86,7 +86,7 @@ export SPARK_LOCAL_IP=127.0.0.1 SPARK_CONF_DIR=$PWD/conf
 bin/services.sh local up
 ```
 
-`bin/services.sh compose up` starts the same services with Docker. The first local start builds MinIO and resolves the Kafka and REST catalog jars, which takes a few minutes. It creates the MinIO bucket `warehouse`, where the Iceberg tables go.
+`bin/services.sh compose up` starts the same services with Docker. The first local start builds MinIO from source (its build log goes to `data/logs/minio-build.log`) and resolves the Kafka and REST catalog jars, which takes a few minutes. It creates the MinIO bucket `warehouse`, where the Iceberg tables go.
 
 ![Terminal recording of step 4: MinIO, the bucket, Kafka and the REST catalog report ready](film/gifs/04-services.gif)
 

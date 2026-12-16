@@ -46,7 +46,11 @@ compose() {
 local_up() {
   mkdir -p data/minio data/logs
   # MinIO: build the server once from source (it publishes no binaries or images any more).
-  [[ -x lib/minio/bin/minio ]] || GOBIN="$DEMO/lib/minio/bin" go install "github.com/minio/minio@$MINIO_GO_VERSION"
+  if [[ ! -x lib/minio/bin/minio ]]; then
+    echo "building MinIO from source (first start only; log in data/logs/minio-build.log)"
+    GOBIN="$DEMO/lib/minio/bin" go install "github.com/minio/minio@$MINIO_GO_VERSION" > data/logs/minio-build.log 2>&1 ||
+      { tail -n 20 data/logs/minio-build.log >&2; exit 1; }
+  fi
   MINIO_ROOT_USER="$AWS_ACCESS_KEY_ID" MINIO_ROOT_PASSWORD="$AWS_SECRET_ACCESS_KEY" \
     nohup lib/minio/bin/minio server data/minio --address localhost:9000 --console-address localhost:9001 \
     > data/logs/minio.log 2>&1 &

@@ -10,13 +10,14 @@ from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
 spark = SparkSession.active()
+KAFKA_BOOTSTRAP = os.environ.get("KAFKA_BOOTSTRAP", "localhost:29392")
 
 
 @dp.table
 def bronze_orders() -> DataFrame:
     return (
         spark.readStream.format("kafka")
-        .option("kafka.bootstrap.servers", os.environ.get("KAFKA_BOOTSTRAP", "localhost:29392"))
+        .option("kafka.bootstrap.servers", KAFKA_BOOTSTRAP)
         .option("subscribe", "orders")
         .option("startingOffsets", "earliest")
         .load()
