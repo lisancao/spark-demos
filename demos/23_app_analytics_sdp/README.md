@@ -40,25 +40,97 @@ Without Docker, `bin/demo.sh local` starts the same three services from a local 
 
 ## Step by step
 
-`bin/demo.sh local` runs these commands in this order. Run from this folder:
+`bin/demo.sh local` runs these commands in this order, from this folder. Each GIF is that step from one recording, made from a fresh clone on a clean Linux machine with Spark 4.1.4 ([film/storyboard.md](film/storyboard.md)).
+
+### 1. Build the Python environment
 
 ```bash
-bin/setup.sh                                   # 1. venv: PySpark (pipelines extra), PyIceberg
-bin/fetch_jars.sh                              # 2. jars, SHA-1 checked
-export SPARK_LOCAL_IP=127.0.0.1 SPARK_CONF_DIR=$PWD/conf
-.venv/bin/python bin/generate.py               # 3. app data and the expected metrics
-bin/services.sh local up                       # 4. Postgres, Kafka, Iceberg REST catalog
-.venv/bin/python bin/produce_events.py 2>/dev/null   # 5. events into Kafka
-.venv/bin/python bin/create_namespace.py       #    and the lake.app namespace
-grep -v '^--' transformations/metrics.sql      # 6. the metric views
-bin/run.sh                                     # 7. dry-run, then run once
-.venv/bin/python bin/read_back.py              # 8. check every table without Spark
-bin/services.sh local down                     # 9. stop the services
+bin/setup.sh
 ```
 
-To run the steps again, run `bin/services.sh local down`, delete `data/`, and start from step 3. A pipeline rerun on the same tables isn't safe until SPARK-60555 ships (see below).
+PySpark with the pipelines extra, and PyIceberg.
 
-<!-- recordings: one GIF per step from one take, filmed from a fresh clone (film/storyboard.md) -->
+![Terminal recording of step 1. Build the Python environment](film/gifs/01-setup.gif)
+
+### 2. Download the jars
+
+```bash
+bin/fetch_jars.sh
+```
+
+The Iceberg runtime, the Kafka connector and the Postgres JDBC driver, each checked against its published SHA-1.
+
+![Terminal recording of step 2. Download the jars](film/gifs/02-jars.gif)
+
+### 3. Make the app data and the expected metrics
+
+```bash
+export SPARK_LOCAL_IP=127.0.0.1 SPARK_CONF_DIR=$PWD/conf
+.venv/bin/python bin/generate.py
+```
+
+24 accounts, 34 subscriptions and 2081 events from a fixed seed, and the metric values computed in plain Python.
+
+![Terminal recording of step 3. Make the app data and the expected metrics](film/gifs/03-data.gif)
+
+### 4. Start Postgres, Kafka and the Iceberg REST catalog
+
+```bash
+bin/services.sh local up
+```
+
+`bin/services.sh compose up` starts the same services with Docker. The first local start resolves the Kafka and REST catalog jars with Maven. The SLF4J warnings come from that start and are harmless.
+
+![Terminal recording of step 4. Start Postgres, Kafka and the Iceberg REST catalog](film/gifs/04-services.gif)
+
+### 5. Send the app events to Kafka and create the namespace
+
+```bash
+.venv/bin/python bin/produce_events.py 2>/dev/null
+.venv/bin/python bin/create_namespace.py
+```
+
+`2>/dev/null` hides Spark's startup log.
+
+![Terminal recording of step 5. Send the app events to Kafka and create the namespace](film/gifs/05-events.gif)
+
+### 6. Look at the metric views
+
+```bash
+grep -v '^--' transformations/metrics.sql
+```
+
+![Terminal recording of step 6. Look at the metric views](film/gifs/06-code.gif)
+
+### 7. Check the graph, then run the pipeline once
+
+```bash
+bin/run.sh
+```
+
+Every flow reports COMPLETED.
+
+![Terminal recording of step 7. Check the graph, then run the pipeline once](film/gifs/07-run.gif)
+
+### 8. Read every table back without Spark
+
+```bash
+.venv/bin/python bin/read_back.py
+```
+
+All 164 daily active user rows and all 15 revenue rows match the Python recompute.
+
+![Terminal recording of step 8. Read every table back without Spark](film/gifs/08-readback.gif)
+
+### 9. Stop the services
+
+```bash
+bin/services.sh local down
+```
+
+![Terminal recording of step 9. Stop the services](film/gifs/09-down.gif)
+
+To run the steps again, run `bin/services.sh local down`, delete `data/`, and start from step 3. A pipeline rerun on the same tables isn't safe until SPARK-60555 ships (see below).
 
 ## How the pipeline is built
 

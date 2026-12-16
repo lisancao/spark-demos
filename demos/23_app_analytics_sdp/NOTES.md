@@ -63,3 +63,21 @@ A classic (non-Connect) Spark 4.3.0 session gives the same `IncompatibleClassCha
 - With the Postgres driver on `spark.jars`, the JDBC read fails with `java.sql.SQLException: No suitable driver` until the reader sets `.option("driver", "org.postgresql.Driver")`.
 - The local Spark Connect client always connects to `sc://localhost` on port 15002. If another process holds 15002, `spark-pipelines` fails with `Failed to bind to address 0.0.0.0/0.0.0.0:15002`, and moving the server with `spark.connect.grpc.binding.port` doesn't move the client.
 - The JDBC sources are read during `dry-run`, so dry-run needs the database to be up.
+
+## Film
+
+`film/app_analytics.tape` was recorded on 2026-12-16 from a fresh clone of commit `4534aaf`, on a clean Linux x86_64 machine, with VHS 0.10.0 in the chapter format (1280x720, JetBrains Mono 20). The machine had Java 21, uv, Maven, ttyd and the Ubuntu PostgreSQL 16 package, and nothing else prepared: step 1 built the venv, step 2 downloaded the jars, and step 4 resolved the Kafka and REST catalog classpaths. Each step is its own clip; the services and `data/` carry over from one step to the next.
+
+| step | starts at | seconds |
+|---|---|---|
+| 1 setup | 0.0 | 25.8 |
+| 2 jars | 25.8 | 12.2 |
+| 3 data | 37.9 | 10.0 |
+| 4 services | 47.9 | 83.2 |
+| 5 events | 131.1 | 17.5 |
+| 6 code | 148.6 | 11.8 |
+| 7 run | 160.3 | 31.5 |
+| 8 read back | 191.8 | 11.9 |
+| 9 down | 203.7 | 3.0 |
+
+The GIFs in `film/gifs/` (960 px, 12 fps) are cut from those clips. The MP4s, the full 206.6 s cut and its cue sheet are kept outside git (`*.mp4` is ignored).
