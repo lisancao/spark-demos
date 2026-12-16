@@ -36,10 +36,11 @@ jobs:
         run: bin/setup.sh
       - name: Jars (checked against their published SHA-1)
         run: bin/fetch_jars.sh
-      - name: Pull the Compose images (retried; Docker Hub rate-limits shared runner IPs)
+      - name: Pull the Compose images (anonymous, retried; Docker Hub rate-limits shared runner IPs)
         if: matrix.services == 'compose'
         run: |
           export DEMO_DIR="$PWD"
+          docker logout || true
           for i in 1 2 3 4 5; do docker compose pull -q && exit 0; sleep $((i * 30)); done
           exit 1
       - name: First run from a clean state
