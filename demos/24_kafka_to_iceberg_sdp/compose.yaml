@@ -1,0 +1,67 @@
+# Kafka for the order events, MinIO for the Iceberg data files, and an Iceberg REST catalog.
+# Images are pinned by digest. Spark runs on the host. Start it with bin/services.sh compose up.
+#
+# MinIO no longer publishes images (minio/minio is gone from Docker Hub and the GitHub
+# repository is archived), so this uses Chainguard's MinIO image, built from MinIO's source.
+# Any S3-compatible store works: change the endpoint in bin/run.sh and the catalog below.
+#
+# The credentials below are for this local demo only. Never reuse them.
+services:
+  kafka:
+    image: apache/kafka:4.0.0@sha256:3f7b939115cd4872e9cee9369d80bd69712fde55f9902f46d793f64848dedc75
+    container_name: orders-kafka
+    ports:
+      - "29392:29392"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,HOST://0.0.0.0:29392
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,HOST://localhost:29392
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_NUM_PARTITIONS: 1
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      CLUSTER_ID: a2Fma2EtdG8taWNlYmVyZzI0
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 3s
+      timeout: 10s
+      retries: 30
+
+  minio:
+    image: chainguard/minio@sha256:28f164c066f5ed71e8735361910308da83c38782dd239e9a1218f515063a4f9c
+    container_name: orders-minio
+    command: ["server", "/data", "--address", ":9000", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: demo-admin
+      MINIO_ROOT_PASSWORD: demo-password
+    ports:
+      - "9000:9000"
+    tmpfs:
+      - /data:uid=65532,gid=65532
+    healthcheck:
+      test: ["CMD", "/usr/bin/minio", "--version"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  rest:
+    # 1.10.1 is the newest released tag of this image; bin/services.sh local runs the same
+    # server class from the Iceberg 1.12.0 jars instead.
+    image: apache/iceberg-rest-fixture:1.10.1@sha256:f7d679d30ac9c640bdeb2c015dff533cd3c8f1c7d491ebcb5d436f9a42db1d6f
+    container_name: orders-rest
+    depends_on: [minio]
+    environment:
+      CATALOG_WAREHOUSE: s3://warehouse/
+      CATALOG_IO__IMPL: org.apache.iceberg.aws.s3.S3FileIO
+      CATALOG_S3_ENDPOINT: http://minio:9000
+      CATALOG_S3_PATH__STYLE__ACCESS: "true"
+      AWS_ACCESS_KEY_ID: demo-admin
+      AWS_SECRET_ACCESS_KEY: demo-password
+      AWS_REGION: us-east-1
+    ports:
+      - "8181:8181"
