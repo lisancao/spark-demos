@@ -1,12 +1,12 @@
 # The app's Postgres, a Kafka broker for app events, and an Iceberg REST catalog.
-# Spark runs on the host. Start it with bin/services.sh compose up, which sets DEMO_DIR,
+# Images are pinned by digest. Spark runs on the host. Start it with bin/services.sh compose up, which sets DEMO_DIR,
 # DEMO_UID and DEMO_GID and creates data/warehouse first.
 #
 # The REST catalog writes table metadata and Spark writes data files into the same
 # data/warehouse folder, so the folder is mounted at the same absolute path in the container.
 services:
   postgres:
-    image: postgres:17
+    image: postgres:17@sha256:2c8b5bd9fc09bfde001dd6a6f7cd19294a20be098d555b64c945a1de8a233a49
     container_name: app-analytics-postgres
     environment:
       POSTGRES_DB: app
@@ -24,7 +24,7 @@ services:
       retries: 30
 
   kafka:
-    image: apache/kafka:4.0.0
+    image: apache/kafka:4.0.0@sha256:3f7b939115cd4872e9cee9369d80bd69712fde55f9902f46d793f64848dedc75
     container_name: app-analytics-kafka
     ports:
       - "29392:29392"
@@ -51,7 +51,7 @@ services:
   rest:
     # 1.10.1 is the newest released tag of this image; bin/services.sh local runs the same
     # server class from the Iceberg 1.12.0 jars instead.
-    image: apache/iceberg-rest-fixture:1.10.1
+    image: apache/iceberg-rest-fixture:1.10.1@sha256:f7d679d30ac9c640bdeb2c015dff533cd3c8f1c7d491ebcb5d436f9a42db1d6f
     container_name: app-analytics-rest
     user: "${DEMO_UID:-1000}:${DEMO_GID:-1000}"
     environment:
