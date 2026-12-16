@@ -38,6 +38,28 @@ read-back passed
 
 Without Docker, `bin/demo.sh local` starts the same three services from a local PostgreSQL install (`/usr/lib/postgresql/*/bin`, or set `PGBIN`) and from released Kafka 4.0.0 and Iceberg 1.12.0 jars that Maven resolves (`lib/kafka/pom.xml`, `lib/rest/pom.xml`). Both ways use the same ports: Postgres 55432, Kafka 29392, REST catalog 8181.
 
+## Step by step
+
+`bin/demo.sh local` runs these commands in this order. Run from this folder:
+
+```bash
+bin/setup.sh                                   # 1. venv: PySpark (pipelines extra), PyIceberg
+bin/fetch_jars.sh                              # 2. jars, SHA-1 checked
+export SPARK_LOCAL_IP=127.0.0.1 SPARK_CONF_DIR=$PWD/conf
+.venv/bin/python bin/generate.py               # 3. app data and the expected metrics
+bin/services.sh local up                       # 4. Postgres, Kafka, Iceberg REST catalog
+.venv/bin/python bin/produce_events.py 2>/dev/null   # 5. events into Kafka
+.venv/bin/python bin/create_namespace.py       #    and the lake.app namespace
+grep -v '^--' transformations/metrics.sql      # 6. the metric views
+bin/run.sh                                     # 7. dry-run, then run once
+.venv/bin/python bin/read_back.py              # 8. check every table without Spark
+bin/services.sh local down                     # 9. stop the services
+```
+
+To run the steps again, run `bin/services.sh local down`, delete `data/`, and start from step 3. A pipeline rerun on the same tables isn't safe until SPARK-60555 ships (see below).
+
+<!-- recordings: one GIF per step from one take, filmed from a fresh clone (film/storyboard.md) -->
+
 ## How the pipeline is built
 
 | File | Dataset | What it does |

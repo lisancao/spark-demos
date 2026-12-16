@@ -24,5 +24,5 @@ for coord in \
   want="$(curl -fsSL "$REPO/$coord/$jar.sha1" | cut -c1-40)"
   have="$(sha1sum "jars/$jar" | cut -c1-40)"
   [[ "$want" == "$have" ]] || { echo "checksum mismatch for $jar (want $want, have $have)" >&2; exit 1; }
-  printf '%-52s %s  ok\n' "$jar" "$have"
+  printf '%-46s %s ok\n' "$jar" "$have"
 done

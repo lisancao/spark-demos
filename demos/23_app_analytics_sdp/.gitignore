@@ -3,3 +3,5 @@ jars/
 data/
 lib/*/target/
 spark-pipeline.yml
+film/renders/
+*.mp4
