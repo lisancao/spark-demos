@@ -1,0 +1,5 @@
+.venv/
+jars/
+data/
+lib/*/target/
+spark-pipeline.yml

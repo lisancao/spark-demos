@@ -1,0 +1,90 @@
+# Demo 23: analytics for an app with Apache Spark Declarative Pipelines and Apache Iceberg
+
+Keep the app's Postgres for the app and build analytics on a copy. This demo is one Apache Spark Declarative Pipelines (SDP) project that snapshots two Postgres tables over JDBC, streams app events from Kafka, and builds two metric tables (daily active users and monthly recurring revenue per account) as Apache Iceberg tables behind an Iceberg REST catalog. Any engine that reads Iceberg can then serve a dashboard. The demo reads the results back with PyIceberg, without Spark.
+
+Every run checks itself. `bin/generate.py` makes the source data from a fixed seed and computes the expected metrics in plain Python. After the pipeline runs, `bin/read_back.py` reads each Iceberg table and fails unless every row count and every metric value matches. Two clean runs in a row on Spark 4.1.4 and Iceberg 1.12.0 matched all 164 daily-active-user rows and all 15 revenue rows ([NOTES.md](NOTES.md)).
+
+```
+App Postgres (read replica) ──JDBC snapshot──► bronze_accounts, bronze_subscriptions   (materialized views)
+App events ──► Kafka ──────────────stream────► bronze_events                          (streaming table)
+                                                   │
+                                                   ▼
+                               daily_active_users, revenue_by_account               (materialized views, SQL)
+                                                   │
+                                        Iceberg REST catalog  ──►  PyIceberg, Spark SQL, Trino, DuckDB, BI tools
+```
+
+## 🚀 Run it
+
+You need Docker with Compose v2, Java 17 or 21, and [`uv`](https://docs.astral.sh/uv/). Run from this folder:
+
+```bash
+bin/setup.sh        # .venv with pyspark[pipelines]==4.1.4 and pyiceberg 0.12.0
+bin/fetch_jars.sh   # Iceberg, Kafka connector and Postgres JDBC jars into jars/, SHA-1 checked
+bin/demo.sh         # data -> services -> load -> dry-run -> run -> read back
+```
+
+`bin/demo.sh` deletes `data/` and restarts the services first, so each run starts clean. A passing run ends like this:
+
+```
+Flow lake.app.daily_active_users has COMPLETED.
+Run is COMPLETED.
+ok   daily_active_users     all 164 rows match the Python recompute
+ok   revenue_by_account     all 15 rows match the Python recompute
+top MRR: Account 04 (business) 249.49; Account 15 (business) 224.00; Account 16 (business) 224.00
+total MRR: 2038.93
+read-back passed
+```
+
+Without Docker, `bin/demo.sh local` starts the same three services from a local PostgreSQL install (`/usr/lib/postgresql/*/bin`, or set `PGBIN`) and from released Kafka 4.0.0 and Iceberg 1.12.0 jars that Maven resolves (`lib/kafka/pom.xml`, `lib/rest/pom.xml`). Both ways use the same ports: Postgres 55432, Kafka 29392, REST catalog 8181.
+
+## How the pipeline is built
+
+| File | Dataset | What it does |
+|---|---|---|
+| [`transformations/bronze_app.py`](transformations/bronze_app.py) | `bronze_accounts`, `bronze_subscriptions` | `@dp.materialized_view` over `spark.read.format("jdbc")`, with explicit casts |
+| [`transformations/bronze_events.py`](transformations/bronze_events.py) | `bronze_events` | `@dp.table` streaming table over the `app_events` Kafka topic, JSON parsed with a fixed schema |
+| [`transformations/metrics.sql`](transformations/metrics.sql) | `daily_active_users`, `revenue_by_account` | `CREATE MATERIALIZED VIEW ... GROUP BY` in SQL; every table keeps `account_id` |
+| [`spark-pipeline.template.yml`](spark-pipeline.template.yml) | | pipeline name, storage, `catalog: lake`, `database: app`, the `transformations/**` glob |
+| [`bin/run.sh`](bin/run.sh) | | `spark-pipelines dry-run`, then `spark-pipelines run` |
+
+SDP infers the order from the table references: the two bronze snapshots and the event stream run first, then the metric views.
+
+The pipeline reads the database through a read-only login (`conf/reader.sql`). In a real app, point `APP_DB_URL`, `APP_DB_USER` and `APP_DB_PASSWORD` at a read replica. A JDBC snapshot rereads the whole table on each run, so it suits small app tables. When the tables grow, change data capture (Debezium into Kafka, then Auto CDC on Spark 4.3 and later) fits better. This demo doesn't cover that.
+
+## Workarounds for known issues
+
+The demo avoids each of these open issues. Each workaround is labeled at the line it affects.
+
+| Issue | What the demo does |
+|---|---|
+| A rerun can refresh tables in the wrong order (SPARK-60555, fix targeted for Spark 4.4.0) | `bin/demo.sh` runs the pipeline once per clean environment. The demo has no "run it again" step. |
+| Static settings in the pipeline spec can fail to apply at startup (SPARK-61825) | The catalog, jars and SQL extensions are not in `spark-pipeline.yml`. `bin/run.sh` writes them to a generated `data/conf/spark-defaults.conf`. |
+| A first run can fail when the catalog has no current namespace (SPARK-62202) | `bin/create_namespace.py` creates `app` through the REST catalog before the first run. |
+| A narrow integer column can be rejected by a wider Iceberg type on a later run (SPARK-62751) | Bronze casts Postgres `integer` to `bigint` and `numeric` to `decimal(10,2)`. |
+| Grouped aggregations fail in Python pipeline functions (open P1) | The metric views are SQL. |
+| In local mode, `spark-pipelines` starts its Spark Connect server in a second JVM that doesn't get `--jars` | The jars go in `spark-defaults.conf` (`spark.jars`), which every JVM reads. |
+| `java.sql.DriverManager` can't find a JDBC driver loaded from `spark.jars` (`No suitable driver`) | The JDBC read sets `.option("driver", "org.postgresql.Driver")`. |
+
+## 🚧 Compatibility
+
+| Component | Version this demo runs | Notes |
+|---|---|---|
+| Apache Spark (`pyspark[pipelines]`) | 4.1.4 | The newest Spark that a released Iceberg runtime supports |
+| Apache Iceberg Spark runtime | `iceberg-spark-runtime-4.1_2.13:1.12.0` | Iceberg 1.12.0 publishes no runtime for Spark 4.2 or 4.3 |
+| Iceberg REST catalog | `apache/iceberg-rest-fixture:1.10.1` (Compose), or `RESTCatalogServer` from the 1.12.0 jars (local) | A test fixture with a SQLite backend, not a production catalog |
+| Postgres JDBC driver | 42.7.15 | |
+| Kafka broker | 4.0.0 | Spark's Kafka connector uses kafka-clients 3.9.1 on Spark 4.1.4 |
+| PyIceberg | 0.12.0 | Reads the tables back without Spark |
+
+**Spark 4.3.0 does not work yet.** With the Iceberg 1.12.0 runtime, the first catalog call fails with `IncompatibleClassChangeError: class org.apache.iceberg.spark.source.SparkView can not implement org.apache.spark.sql.connector.catalog.View, because it is not an interface`. Spark 4.3 changed that API, and Iceberg's source tree at 1.12.0 has modules for Spark up to 4.2 only. Once Iceberg publishes a Spark 4.3 runtime, set `ICEBERG_SPARK_RUNTIME` in [`versions.env`](versions.env) and run with `SPARK_VERSION=4.3.0`.
+
+## What this design leaves to you
+
+- **Serving:** SDP builds and refreshes the tables. It does not serve dashboard queries. Point Metabase, Superset or another BI tool at an engine that reads the Iceberg REST catalog. This demo checks only the PyIceberg read path.
+- **Scheduling:** SDP has no scheduler. Each refresh is one `spark-pipelines run`. Because of SPARK-60555, this demo doesn't show recurring runs.
+- **Other sources:** Spark reads JDBC and Kafka directly. SaaS sources such as a CRM need a connector, for example Airbyte or dlt landing data in Iceberg first. dbt models can also run on the same Iceberg tables.
+
+## 🧪 Verification
+
+[`.github/workflows/demo-23-app-analytics-sdp.yml`](../../.github/workflows/demo-23-app-analytics-sdp.yml) runs `bin/demo.sh` twice from a clean state, once with Compose and once with local services, and fails if `bin/read_back.py` finds any difference. [NOTES.md](NOTES.md) records the environment and the output of the runs.
