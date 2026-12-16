@@ -4,6 +4,7 @@
 Set TypingSpeed 35ms
 Set WaitPattern /❯$/
 Set WaitTimeout 900s
+Set FontFamily "JetBrains Mono"
 
 # Setup, off camera at the start of every clip. The same exports as the README's step 3.
 Hide
