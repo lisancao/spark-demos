@@ -5,6 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source versions.env
 REPO="${MAVEN_REPO:-https://repo1.maven.org/maven2}"
+# Maven Central rate-limits busy shared IPs (HTTP 429), so retry with backoff.
+fetch() { curl -fsSL --retry 6 --retry-delay 10 --retry-all-errors "$@"; }
 # The Kafka connector's own dependencies, from spark-sql-kafka's pom for each Spark release.
 case "$SPARK_VERSION" in
   4.3.*) KAFKA_CLIENTS=3.9.2; POOL2=2.13.1 ;;
@@ -21,8 +23,8 @@ for coord in \
   "org/apache/kafka/kafka-clients/$KAFKA_CLIENTS" \
   "org/apache/commons/commons-pool2/$POOL2"; do
   version="${coord##*/}"; artifact="$(basename "$(dirname "$coord")")"; jar="$artifact-$version.jar"
-  curl -fsSL -o "jars/$jar" "$REPO/$coord/$jar"
-  want="$(curl -fsSL "$REPO/$coord/$jar.sha1" | cut -c1-40)"
+  fetch -o "jars/$jar" "$REPO/$coord/$jar"
+  want="$(fetch "$REPO/$coord/$jar.sha1" | cut -c1-40)"
   have="$(sha1sum "jars/$jar" | cut -c1-40)"
   [[ "$want" == "$have" ]] || { echo "checksum mismatch for $jar (want $want, have $have)" >&2; exit 1; }
   printf '%-46s %s ok\n' "$jar" "$have"
