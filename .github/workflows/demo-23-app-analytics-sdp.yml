@@ -36,10 +36,18 @@ jobs:
         run: bin/setup.sh
       - name: Jars (checked against their published SHA-1)
         run: bin/fetch_jars.sh
-      - name: Pull the Compose images (anonymous, retried; Docker Hub rate-limits shared runner IPs)
+      # Docker Hub rate-limits anonymous pulls from shared runner IPs. mirror.gcr.io is Google's
+      # public Docker Hub cache; the images are pinned by digest, so the bytes are the same, and
+      # the daemon falls back to Docker Hub when the mirror does not have an image.
+      - name: Pull the Compose images (through mirror.gcr.io, anonymous, retried)
         if: matrix.services == 'compose'
         run: |
           export DEMO_DIR="$PWD"
+          conf=/etc/docker/daemon.json
+          { sudo cat "$conf" 2>/dev/null || echo '{}'; } \
+            | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' | sudo tee "$conf.new" >/dev/null
+          sudo mv "$conf.new" "$conf" && sudo systemctl restart docker
+          docker info --format '{{.RegistryConfig.Mirrors}}'
           docker logout || true
           for i in 1 2 3 4 5; do docker compose pull -q && exit 0; sleep $((i * 30)); done
           exit 1
