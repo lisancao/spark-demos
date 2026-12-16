@@ -39,8 +39,18 @@ jobs:
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - name: Python environment
         run: bin/setup.sh
+      # Maven Central answers shared runner IPs with HTTP 429 at times, so the jars are cached
+      # (they were SHA-1 checked when the cache was saved) and a miss retries with long waits.
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: jars
+        with:
+          path: demos/24_kafka_to_iceberg_sdp/jars
+          key: demo-24-jars-${{ hashFiles('demos/24_kafka_to_iceberg_sdp/versions.env', 'demos/24_kafka_to_iceberg_sdp/bin/fetch_jars.sh') }}
       - name: Jars (checked against their published SHA-1)
-        run: bin/fetch_jars.sh
+        if: steps.jars.outputs.cache-hit != 'true'
+        run: |
+          for i in 1 2 3 4; do bin/fetch_jars.sh && exit 0; sleep $((i * 90)); done
+          exit 1
       - name: Pull the Compose images (anonymous, retried; Docker Hub rate-limits shared runner IPs)
         if: matrix.services == 'compose'
         run: |
