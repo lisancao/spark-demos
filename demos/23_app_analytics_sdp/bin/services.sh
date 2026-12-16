@@ -2,6 +2,7 @@
 # Start or stop Postgres, Kafka and the Iceberg REST catalog.
 #
 #   bin/services.sh compose up|down   Docker Compose (compose.yaml), the usual way
+#   bin/services.sh compose logs      the containers' recent logs
 #   bin/services.sh local up|down     no Docker: Postgres from the OS package, Kafka and the
 #                                     REST catalog from released jars resolved by Maven
 #
@@ -22,9 +23,14 @@ compose() {
   export DEMO_DIR="$DEMO" DEMO_UID="$(id -u)" DEMO_GID="$(id -g)"
   case "$action" in
     up) mkdir -p data/warehouse
+        # The REST catalog runs as your uid so its files stay yours. Hadoop needs that uid to
+        # have a user name inside the container, or every file system call fails.
+        printf 'root:x:0:0:root:/root:/bin/sh\ndemo:x:%s:%s:demo:/tmp:/bin/sh\n' \
+          "$DEMO_UID" "$DEMO_GID" > data/passwd
         docker compose up -d --wait
         wait_for "REST catalog" curl -sf http://localhost:8181/v1/config ;;
     down) docker compose down -v ;;
+    logs) docker compose logs --no-color --tail 60 ;;
   esac
 }
 
@@ -64,7 +70,7 @@ local_down() {
 }
 
 case "$mode:$action" in
-  compose:up|compose:down) compose ;;
+  compose:up|compose:down|compose:logs) compose ;;
   local:up) local_up ;;
   local:down) local_down ;;
   *) echo "usage: bin/services.sh compose|local up|down" >&2; exit 2 ;;

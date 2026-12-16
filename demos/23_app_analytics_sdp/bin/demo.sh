@@ -13,7 +13,13 @@ mode="${1:-compose}"
 bin/services.sh "$mode" down >/dev/null 2>&1 || true
 rm -rf data spark-pipeline.yml
 .venv/bin/python bin/generate.py
-trap 'bin/services.sh "$mode" down >/dev/null 2>&1 || true' EXIT
+on_exit() {
+  local status=$?
+  # On a failure, show the containers' logs before they are removed.
+  [[ $status -ne 0 && "$mode" == compose ]] && bin/services.sh compose logs >&2 || true
+  bin/services.sh "$mode" down >/dev/null 2>&1 || true
+}
+trap on_exit EXIT
 bin/services.sh "$mode" up
 export SPARK_LOCAL_IP=127.0.0.1 SPARK_CONF_DIR="$PWD/conf"
 .venv/bin/python bin/produce_events.py 2>/dev/null

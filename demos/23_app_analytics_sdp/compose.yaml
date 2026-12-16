@@ -60,3 +60,5 @@ services:
       - "8181:8181"
     volumes:
       - ${DEMO_DIR:?run bin/services.sh compose up}/data/warehouse:${DEMO_DIR}/data/warehouse
+      # A user name for DEMO_UID (written by bin/services.sh compose up); Hadoop needs one.
+      - ${DEMO_DIR}/data/passwd:/etc/passwd:ro
