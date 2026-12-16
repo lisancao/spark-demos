@@ -1,0 +1,72 @@
+# Results
+
+## Environment
+
+Run on 2026-12-16 on a Linux x86_64 dev box (kernel 7.0.0), from a fresh clone of commit `e43c02c`, with `bin/demo.sh local`:
+
+- Apache Spark 4.1.4 (`pyspark[pipelines]==4.1.4`), OpenJDK 21.0.13, Python 3.12.3, uv 0.13.5
+- `iceberg-spark-runtime-4.1_2.13-1.12.0.jar`, `iceberg-aws-bundle-1.12.0.jar`, `spark-sql-kafka-0-10_2.13-4.1.4.jar`, `kafka-clients-3.9.1.jar`, each checked against its published SHA-1
+- Kafka broker 4.0.0 (`kafka_2.13-4.0.0.jar`); Iceberg REST catalog `org.apache.iceberg.rest.RESTCatalogServer` from `iceberg-open-api-1.12.0-test-fixtures.jar` with a SQLite backend and `S3FileIO`; MinIO built with Go 1.27.5 from `github.com/minio/minio@v0.0.0-20260212201848-7aac2a2c5b7c`
+- PyIceberg 0.12.0, pyarrow 26.0.1, DuckDB 2.0.1
+
+The Compose path (`bin/demo.sh compose`, with `chainguard/minio` and `apache/iceberg-rest-fixture:1.10.1`) runs in CI ([workflow](../../.github/workflows/demo-24-kafka-to-iceberg-sdp.yml)), not on this machine. On this machine another process holds port 15002, so the runs used a private network namespace (see "Found while building this").
+
+## Two clean runs, Spark 4.1.4
+
+Both runs printed the same lines:
+
+```
+messages=1248 orders=1200 replayed=48 test=61 silver_rows=1139 gold_days=7
+MinIO ready
+bucket warehouse ready
+Kafka ready
+REST catalog ready
+{"produced": 1248, "topic": "orders"}
+namespaces: [('shop',)]
+== spark-pipelines dry-run
+Run is COMPLETED.
+== spark-pipelines run
+Flow lake.shop.bronze_orders has COMPLETED.
+Flow lake.shop.silver_orders has COMPLETED.
+Flow lake.shop.gold_daily_revenue has COMPLETED.
+Run is COMPLETED.
+ok   bronze_orders       rows=1248 (expected 1248)
+ok   silver_orders       rows=1139 (expected 1139)
+ok   gold_daily_revenue  rows=7 (expected 7)
+ok   gold_daily_revenue  all 7 days match the Python recompute
+gold_daily_revenue is at s3://warehouse/shop/gold_daily_revenue
+DuckDB, top days by revenue: 2026-12-02 158 orders 19976.79; 2026-12-07 158 orders 19803.84; 2026-12-05 146 orders 18849.25
+ok   DuckDB total revenue 128032.72 (expected 128032.72)
+read-back passed
+```
+
+Of the 1,248 messages, 48 are replays of an earlier order and 61 carry test orders, so silver keeps 1,139 orders. Gold counts the 1,012 placed orders (silver without the cancelled ones) across 7 days.
+
+## Found while building this
+
+- **MinIO's distribution has ended.** `minio/minio` is gone from Docker Hub, `quay.io/minio/minio` needs a login, and the GitHub repository is archived (checked 2026-12-16). Compose uses Chainguard's `chainguard/minio` image, pinned by digest. The no-Docker path builds MinIO's last commit from source with `go install`.
+- **`silver` is a materialized view, not a streaming table.** A streaming read of an Iceberg table has open initial-load issues, and streaming from a materialized view replays rows (SPARK-62025). The only stream in the demo is bronze from Kafka.
+- **Port 15002.** The local Spark Connect client always connects to `sc://localhost:15002`. If another process holds that port, `spark-pipelines` fails with `Failed to bind to address 0.0.0.0/0.0.0.0:15002`. The runs above used `unshare -n -m` with `lo` up. The film ran with port 15002 free.
+- **DuckDB 2.0** removed `fetchone()` from relations; `bin/read_back.py` uses `fetchall()`.
+- **Maven Central rate limits.** GitHub's shared runners got HTTP 429 from Maven Central for the jar downloads, so `bin/fetch_jars.sh` retries with backoff.
+
+## Film
+
+`film/kafka_to_iceberg.tape` was recorded on 2026-12-16 from a fresh clone of commit `e43c02c`, on a clean Linux x86_64 machine, with VHS 0.10.0 in the chapter format (1280x720, JetBrains Mono 20). The uv, Go and Maven caches were empty, so step 1 built the venv, step 2 downloaded the jars, and step 4 built MinIO and resolved the Kafka and REST catalog classpaths. Each step is its own clip; the services and `data/` carry over from one step to the next. Package downloads on that machine went through internal mirrors of PyPI, Maven Central and the Go module proxy, set off camera.
+
+| step | starts at | seconds |
+|---|---|---|
+| 1 setup | 0.0 | 27.1 |
+| 2 jars | 27.1 | 11.6 |
+| 3 data | 38.7 | 11.0 |
+| 4 services | 49.7 | 135.0 |
+| 5 orders | 184.7 | 17.8 |
+| 6 bronze | 202.5 | 12.0 |
+| 7 silver and gold | 214.5 | 15.2 |
+| 8 run | 229.8 | 34.0 |
+| 9 read back | 263.8 | 12.1 |
+| 10 down | 275.9 | 2.9 |
+
+The full cut is 278.8 s. Step 4 is long because it builds MinIO from source.
+
+The GIFs in `film/gifs/` (960 px, 12 fps) are cut from those clips. The MP4s, the full cut and its cue sheet are kept outside git (`*.mp4` is ignored).
