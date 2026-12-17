@@ -16,6 +16,12 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 SEED, ORDERS, DAYS = 24, 1200, 7
+
+# A run starts here, so data/ must not hold an earlier one: its streaming checkpoint has already
+# read Kafka offsets 0 to 1247, so bronze would skip every message of the new topic.
+if (DATA / "pipeline-storage").exists():
+    raise SystemExit("data/ holds an earlier run. Stop the services (bin/services.sh compose down "
+                     "or bin/services.sh local down), delete data/, then run this again.")
 START = datetime(2026, 12, 1, tzinfo=timezone.utc)
 
 rng = random.Random(SEED)

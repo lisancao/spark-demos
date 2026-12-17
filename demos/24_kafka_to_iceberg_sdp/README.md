@@ -78,7 +78,7 @@ export SPARK_LOCAL_IP=127.0.0.1 SPARK_CONF_DIR=$PWD/conf
 .venv/bin/python bin/generate.py
 ```
 
-1,248 Kafka messages for 1,200 orders over 7 days in December 2026: 61 are test orders and 48 are replays of an order sent earlier.
+1,248 Kafka messages for 1,200 orders over 7 days in December 2026: 61 are test orders and 48 are replays of an order sent earlier. If `data/` holds an earlier run (from `bin/demo.sh` or these steps), `generate.py` stops: stop the services, delete `data/`, and run it again.
 
 ![Terminal recording of step 3: generate.py prints messages=1248 orders=1200 replayed=48 test=61](film/gifs/03-data.gif)
 
