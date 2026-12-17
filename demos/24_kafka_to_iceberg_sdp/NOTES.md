@@ -91,3 +91,14 @@ Run on a clean Linux x86_64 worker (OpenJDK 21.0.13, Maven 3.8.7, Go 1.27.5, uv 
 The full cut is 286.3 s. Step 4 is long because it builds MinIO from source.
 
 The GIFs in `film/gifs/` (960 px, 12 fps) are cut from those clips. The MP4s, the full cut and its cue sheet are kept outside git (`*.mp4` is ignored).
+
+## Checks on 2026-12-17, round 3 (d762d00)
+
+Arclet t018-r3, fresh clones of d762d00, dependencies only from the internal proxies.
+
+- `bin/demo.sh local` twice and `bin/demo.sh compose` twice (with dummy `AWS_*` values in the shell): identical result lines (bronze 1248, silver 1139, gold 7 days, DuckDB 128032.72, `read-back passed`), and no containers or service processes left.
+- Step 3 on the `data/` that `bin/demo.sh` leaves: `generate.py` stops with "data/ holds an earlier run". Before this check was added, steps 3 to 10 on that `data/` gave bronze 0 rows: the old streaming checkpoint had already read offsets 0 to 1247.
+- Steps 3 to 10 with `bin/services.sh compose up` and `compose down`, twice: bronze 1248 and `read-back passed` each time, no containers left.
+- `local up`, then `bin/demo.sh`: the local services are stopped first, and the run passes. `compose up`, then `bin/demo.sh local`: the containers are stopped first, and bronze is 1248, not 2496.
+- A second `local up` stops with `port 29392 is in use`, and `local down` still stops all three services.
+- Re-filmed from a fresh clone of d762d00 with empty caches: VHS 0.10.0, chapter 1280x720, 270.5 s, 10 steps.
