@@ -1,5 +1,6 @@
 .venv/
 jars/
+jars.tmp/
 data/
 lib/*/target/
 spark-pipeline.yml

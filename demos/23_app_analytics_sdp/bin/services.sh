@@ -30,7 +30,10 @@ compose() {
         docker compose up -d --wait
         wait_for "REST catalog" curl -sf http://localhost:8181/v1/config ;;
     down) docker compose down -v ;;
-    logs) docker compose logs --no-color --tail 60 ;;
+    logs) for c in $(docker compose ps -aq); do
+            docker inspect --format '{{.Name}} health: {{json .State.Health}}' "$c" || true
+          done
+          docker compose logs --no-color --tail 60 ;;
   esac
 }
 
@@ -64,7 +67,14 @@ local_up() {
 }
 
 local_down() {
-  for p in rest kafka; do [[ -f data/$p.pid ]] && kill "$(cat data/$p.pid)" 2>/dev/null || true; done
+  # Wait for each process to exit, so a restart right after this can bind the same ports.
+  for p in rest kafka; do
+    [[ -f data/$p.pid ]] || continue
+    pid="$(cat data/$p.pid)"
+    kill "$pid" 2>/dev/null || continue
+    for _ in $(seq 150); do kill -0 "$pid" 2>/dev/null || break; sleep 0.2; done
+    kill -0 "$pid" 2>/dev/null && kill -9 "$pid" 2>/dev/null || true
+  done
   PGBIN="${PGBIN:-$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)}"
   [[ -d data/pg ]] && "$PGBIN/pg_ctl" -s -D data/pg -m fast stop || true
 }

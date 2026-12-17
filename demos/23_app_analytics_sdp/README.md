@@ -16,7 +16,7 @@ App events ──► Kafka ──────────────stream─�
 
 ## 🚀 Run it
 
-You need Docker with Compose v2, Java 17 or 21, and [`uv`](https://docs.astral.sh/uv/). Run from this folder:
+You need Docker with Compose v2, Java 17 or 21, [`uv`](https://docs.astral.sh/uv/), and a free port 15002: the local Spark Connect client that `spark-pipelines` starts always uses `sc://localhost:15002`. Use a checkout path without spaces, `#`, `&` or commas, because the scripts put it into a `file://` URI and a comma-separated jar list. Run from this folder:
 
 ```bash
 bin/setup.sh        # .venv with pyspark[pipelines]==4.1.4 and pyiceberg 0.12.0
@@ -36,11 +36,11 @@ total MRR: 2038.93
 read-back passed
 ```
 
-Without Docker, `bin/demo.sh local` starts the same three services from a local PostgreSQL install (`/usr/lib/postgresql/*/bin`, or set `PGBIN`) and from released Kafka 4.0.0 and Iceberg 1.12.0 jars that Maven resolves (`lib/kafka/pom.xml`, `lib/rest/pom.xml`). Both ways use the same ports: Postgres 55432, Kafka 29392, REST catalog 8181.
+Without Docker, `bin/demo.sh local` starts the same three services from a local PostgreSQL install (`/usr/lib/postgresql/*/bin`, or set `PGBIN`) and from released Kafka 4.0.0 and Iceberg 1.12.0 jars that Maven resolves (`lib/kafka/pom.xml`, `lib/rest/pom.xml`). For this path you need, in place of Docker, a PostgreSQL server install and Maven (`mvn`) on `PATH`, plus Java 17 or 21, `uv` and a free port 15002. Both ways use the same ports: Postgres 55432, Kafka 29392, REST catalog 8181.
 
 ## Step by step
 
-`bin/demo.sh local` runs these commands in this order, from this folder. Each GIF is that step from one recording, made from a fresh clone on a clean Linux machine with Spark 4.1.4 ([film/storyboard.md](film/storyboard.md)).
+These are the steps of the local path, from this folder. Steps 1, 2 and 6 you run once by hand (setup, the jar download and a look at the SQL). `bin/demo.sh local` runs steps 3, 4, 5, 7 and 8, and step 9 when it exits. The step-by-step path has the same prerequisites as `bin/demo.sh local` (see above). Each GIF is that step from one recording, made from a fresh clone on a clean Linux machine with Spark 4.1.4 ([film/storyboard.md](film/storyboard.md)).
 
 ### 1. Build the Python environment
 
@@ -130,7 +130,7 @@ bin/services.sh local down
 
 ![Terminal recording of step 9. Stop the services](film/gifs/09-down.gif)
 
-To run the steps again, run `bin/services.sh local down`, delete `data/`, and start from step 3. A pipeline rerun on the same tables isn't safe until SPARK-60555 ships (see below).
+To run the steps again, delete `data/` and start from step 3. A pipeline rerun on the same tables isn't safe until SPARK-60555 ships (see below).
 
 ## How the pipeline is built
 
@@ -165,13 +165,13 @@ The demo avoids each of these open issues. Each workaround is labeled at the lin
 | Component | Version this demo runs | Notes |
 |---|---|---|
 | Apache Spark (`pyspark[pipelines]`) | 4.1.4 | The newest Spark that a released Iceberg runtime supports |
-| Apache Iceberg Spark runtime | `iceberg-spark-runtime-4.1_2.13:1.12.0` | Iceberg 1.12.0 publishes no runtime for Spark 4.2 or 4.3 |
+| Apache Iceberg Spark runtime | `iceberg-spark-runtime-4.1_2.13:1.12.0` | Iceberg 1.12.0 publishes runtimes for Spark up to 4.1, and none for Spark 4.2 or 4.3 |
 | Iceberg REST catalog | `apache/iceberg-rest-fixture:1.10.1` (Compose), or `RESTCatalogServer` from the 1.12.0 jars (local) | A test fixture with a SQLite backend, not a production catalog |
 | Postgres JDBC driver | 42.7.15 | |
 | Kafka broker | 4.0.0 | Spark's Kafka connector uses kafka-clients 3.9.1 on Spark 4.1.4 |
 | PyIceberg | 0.12.0 | Reads the tables back without Spark |
 
-**Spark 4.3.0 does not work yet.** With the Iceberg 1.12.0 runtime, the first catalog call fails with `IncompatibleClassChangeError: class org.apache.iceberg.spark.source.SparkView can not implement org.apache.spark.sql.connector.catalog.View, because it is not an interface`. Spark 4.3 changed that API, and Iceberg's source tree at 1.12.0 has modules for Spark up to 4.2 only. Once Iceberg publishes a Spark 4.3 runtime, set `ICEBERG_SPARK_RUNTIME` in [`versions.env`](versions.env) and run with `SPARK_VERSION=4.3.0`.
+**Spark 4.2 and 4.3 have no released Iceberg runtime yet, and Spark 4.3.0 does not work with the 4.1 runtime.** With the Iceberg 1.12.0 runtime, the first catalog call fails with `IncompatibleClassChangeError: class org.apache.iceberg.spark.source.SparkView can not implement org.apache.spark.sql.connector.catalog.View, because it is not an interface`. Spark 4.3 changed that API, and Iceberg's source tree at 1.12.0 has modules for Spark up to 4.2 only. Once Iceberg publishes a Spark 4.3 runtime, set `ICEBERG_SPARK_RUNTIME` in [`versions.env`](versions.env) and run with `SPARK_VERSION=4.3.0`.
 
 ## What this design leaves to you
 
