@@ -4,7 +4,7 @@
 # credentials for MinIO and the REST catalog, and a shell set up for real AWS (a profile, a
 # session token, an endpoint override) would otherwise send those to MinIO and fail.
 # These credentials are for this local demo only. Never reuse them. To use another
-# S3-compatible store, change them here and in compose.yaml.
+# S3-compatible store, change them here, in compose.yaml and in bin/read_back.py.
 unset AWS_PROFILE AWS_DEFAULT_PROFILE AWS_SESSION_TOKEN AWS_SECURITY_TOKEN AWS_ENDPOINT_URL \
   AWS_ENDPOINT_URL_S3 AWS_DEFAULT_REGION
 export AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null

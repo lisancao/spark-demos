@@ -18,7 +18,9 @@ catalog = load_catalog(
     uri=os.environ.get("ICEBERG_REST_URI", "http://localhost:8181"),
     **{
         "s3.endpoint": os.environ.get("S3_ENDPOINT", "http://localhost:9000"),
-        # The demo's fixed MinIO credentials (bin/env.sh, compose.yaml), not the caller's AWS ones.
+        # The demo's fixed MinIO credentials, the same as in bin/env.sh and compose.yaml. They are not
+        # read from the environment: README step 9 runs this without bin/env.sh, and a shell set up
+        # for real AWS would send its own keys to MinIO.
         "s3.access-key-id": "demo-admin",
         "s3.secret-access-key": "demo-password",
         "s3.region": "us-east-1",

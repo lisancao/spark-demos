@@ -4,7 +4,8 @@
 #
 #   bin/demo.sh [compose|local]     default: compose
 #
-# It always starts fresh (stops the services and deletes data/) and runs the pipeline once.
+# It always starts fresh and runs the pipeline once: it stops the services of both modes (so
+# services you started by hand are stopped, not orphaned), then deletes data/.
 # Run bin/setup.sh and bin/fetch_jars.sh first.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -14,7 +15,11 @@ mode="${1:-compose}"
 # fetch_jars.sh moves jars/ into place only after every checksum passes.
 [[ -f jars/.complete ]] || { echo "no complete jars/: run bin/fetch_jars.sh first" >&2; exit 2; }
 
-bin/services.sh "$mode" down
+# local down needs the pid files in data/, so it runs before data/ is deleted.
+bin/services.sh local down
+if [[ $mode == compose ]] || { command -v docker && docker info; } >/dev/null 2>&1; then
+  bin/services.sh compose down
+fi
 rm -rf data spark-pipeline.yml
 on_exit() {
   local rc=$?

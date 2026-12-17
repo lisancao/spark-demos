@@ -14,7 +14,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source .venv/bin/activate
 source bin/env.sh
-sed "s#@DEMO@#$PWD#g" spark-pipeline.template.yml > spark-pipeline.yml
+template="$(<spark-pipeline.template.yml)"
+printf '%s\n' "${template//@DEMO@/$PWD}" > spark-pipeline.yml
 mkdir -p data/conf data/logs
 cp conf/log4j2.properties data/conf/
 cat > data/conf/spark-defaults.conf <<CONF

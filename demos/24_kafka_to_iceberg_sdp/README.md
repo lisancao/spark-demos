@@ -23,10 +23,10 @@ You need Docker with Compose v2, Java 17 or 21, [`uv`](https://docs.astral.sh/uv
 ```bash
 bin/setup.sh        # .venv with pyspark[pipelines]==4.1.4, pyiceberg 0.12.0 and duckdb 2.0.1
 bin/fetch_jars.sh   # Iceberg runtime, Iceberg AWS bundle and Kafka connector jars into jars/, SHA-1 checked
-bin/demo.sh         # data -> services -> orders into Kafka -> dry-run -> run -> read back
+bin/demo.sh         # data -> services -> orders into Kafka -> namespace -> dry-run -> run -> read back
 ```
 
-`bin/demo.sh` deletes `data/` and restarts the services first, so each run starts clean. A passing run ends like this:
+`bin/demo.sh` first stops any services this demo started, in either mode, then deletes `data/`, so each run starts clean. A passing run ends like this:
 
 ```
 Flow lake.shop.bronze_orders has COMPLETED.
@@ -88,7 +88,7 @@ export SPARK_LOCAL_IP=127.0.0.1 SPARK_CONF_DIR=$PWD/conf
 bin/services.sh local up
 ```
 
-`bin/services.sh compose up` starts the same services with Docker. The first local start builds MinIO from source (its build log goes to `data/logs/minio-build.log`) and resolves the Kafka and REST catalog jars, which takes a few minutes. It creates the MinIO bucket `warehouse`, where the Iceberg tables go.
+`bin/services.sh compose up` starts the same services with Docker; if you use it, use `bin/services.sh compose down` in step 10. Either `up` stops with a message if one of the ports is already in use. The first local start builds MinIO from source (its build log goes to `data/logs/minio-build.log`) and resolves the Kafka and REST catalog jars, which takes a few minutes. It creates the MinIO bucket `warehouse`, where the Iceberg tables go.
 
 ![Terminal recording of step 4: MinIO, the bucket, Kafka and the REST catalog report ready](film/gifs/04-services.gif)
 
@@ -109,7 +109,7 @@ Spark's startup log goes to `data/logs/produce.log`; if the producer fails, the 
 sed -n '/^@dp.table/,$p' transformations/bronze_orders.py
 ```
 
-`@dp.table` defines a streaming table. Bronze keeps the raw payload with its Kafka offset and arrival time, so silver can be rebuilt without going back to Kafka.
+`@dp.table` defines a streaming table. Bronze keeps the raw payload with its Kafka offset and the producer's timestamp, so silver can be rebuilt without going back to Kafka.
 
 ![Terminal recording of step 6: the bronze_orders streaming table reads the orders topic](film/gifs/06-bronze.gif)
 
@@ -151,13 +151,13 @@ bin/services.sh local down
 
 ![Terminal recording of step 10: the services stop](film/gifs/10-down.gif)
 
-`bin/services.sh local down` waits until each service has exited. To run the steps again, delete `data/` and start from step 3. Don't rerun the pipeline on the same tables: until SPARK-62332 is fixed, a rerun can refresh them in the wrong order (see below).
+If you used `bin/services.sh compose up` in step 4, run `bin/services.sh compose down` instead. It removes the containers and their volumes, with the Kafka topic and the tables. `bin/services.sh local down` waits until each service has exited. To run the steps again, delete `data/` only after the down command succeeds, then start from step 3. Don't rerun the pipeline on the same tables: until SPARK-62332 is fixed, a rerun can refresh them in the wrong order (see below).
 
 ## How the pipeline is built
 
 | File | Dataset | What it does |
 |---|---|---|
-| [`transformations/bronze_orders.py`](transformations/bronze_orders.py) | `bronze_orders` | `@dp.table` streaming table over the `orders` Kafka topic: key, raw payload, offset, arrival time |
+| [`transformations/bronze_orders.py`](transformations/bronze_orders.py) | `bronze_orders` | `@dp.table` streaming table over the `orders` Kafka topic: key, raw payload, offset, producer timestamp |
 | [`transformations/silver_orders.sql`](transformations/silver_orders.sql) | `silver_orders` | `CREATE MATERIALIZED VIEW`: `from_json` with a fixed schema, `status <> 'test'`, `SELECT DISTINCT` |
 | [`transformations/gold_daily_revenue.sql`](transformations/gold_daily_revenue.sql) | `gold_daily_revenue` | `CREATE MATERIALIZED VIEW ... GROUP BY` day over placed orders |
 | [`spark-pipeline.template.yml`](spark-pipeline.template.yml) | | pipeline name, checkpoint storage, `catalog: lake`, `database: shop`, the `transformations/**` glob |
@@ -165,7 +165,7 @@ bin/services.sh local down
 
 SDP infers the order from the table references: bronze first, then silver, then gold. No file calls `.write`, `saveAsTable` or `start()`.
 
-The Iceberg catalog `lake` is Iceberg's `SparkCatalog` with `type=rest` and `io-impl=org.apache.iceberg.aws.s3.S3FileIO`, pointed at MinIO with path-style access. The S3 settings are in [`bin/env.sh`](bin/env.sh), which every script reads. The credentials (`demo-admin` / `demo-password`) are fixed and are the same ones `compose.yaml` gives MinIO and the REST catalog. The scripts ignore any AWS profile, keys or endpoint in your shell, so a shell set up for real AWS does not send those to MinIO. These credentials are for this local demo only. The pipeline's checkpoints (`storage`) stay on the local disk in `data/pipeline-storage`.
+The Iceberg catalog `lake` is Iceberg's `SparkCatalog` with `type=rest` and `io-impl=org.apache.iceberg.aws.s3.S3FileIO`, pointed at MinIO with path-style access. The S3 settings are in [`bin/env.sh`](bin/env.sh), which the shell scripts read; `bin/read_back.py` has the same credentials. The credentials (`demo-admin` / `demo-password`) are fixed and are the same ones `compose.yaml` gives MinIO and the REST catalog. The scripts ignore any AWS profile, keys or endpoint in your shell, so a shell set up for real AWS does not send those to MinIO. These credentials are for this local demo only. The pipeline's checkpoints (`storage`) stay on the local disk in `data/pipeline-storage`.
 
 ## Workarounds for known issues
 

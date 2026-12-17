@@ -3,7 +3,7 @@
 #
 # MinIO no longer publishes images (minio/minio is gone from Docker Hub and the GitHub
 # repository is archived), so this uses Chainguard's MinIO image, built from MinIO's source.
-# Any S3-compatible store works: change the endpoint in bin/run.sh and the catalog below.
+# Any S3-compatible store works: change the endpoint in bin/env.sh and the catalog below.
 #
 # The credentials below are for this local demo only. Never reuse them.
 services:

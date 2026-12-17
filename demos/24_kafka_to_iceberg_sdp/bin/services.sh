@@ -16,8 +16,28 @@ mode="${1:?compose or local}"; action="${2:?up or down}"
 
 wait_for() {  # wait_for <what> <command...>
   local what=$1; shift
-  for _ in $(seq 90); do "$@" >/dev/null 2>&1 && { echo "$what ready"; return; }; sleep 1; done
+  for _ in $(seq 90); do
+    # In local mode, a service that exited (a port taken, a bad setting) fails at once, so the
+    # check can't pass against some other process on the same port.
+    [[ -z ${PID_FILE:-} ]] || kill -0 "$(cat "$PID_FILE")" 2>/dev/null ||
+      { echo "$what exited; the end of its log:" >&2; tail -n 20 "$LOG_FILE" >&2; exit 1; }
+    "$@" >/dev/null 2>&1 && { echo "$what ready"; return; }
+    sleep 1
+  done
   echo "$what did not start" >&2; exit 1
+}
+
+# Refuse to start while anything holds the demo's ports: services left by the other mode, or a
+# second `up`, would otherwise answer the readiness checks and keep their old topic and tables.
+ports_free() {
+  local port
+  for port in 29392 29393 9000 9001 8181; do
+    if (exec 3<>"/dev/tcp/localhost/$port") 2>/dev/null; then
+      echo "port $port is in use. Stop what holds it first (bin/services.sh compose down or" \
+        "bin/services.sh local down), then run this again." >&2
+      exit 1
+    fi
+  done
 }
 
 make_bucket() {
@@ -35,7 +55,8 @@ PY
 
 compose() {
   case "$action" in
-    up) mkdir -p data/logs
+    up) ports_free
+        mkdir -p data/logs
         docker compose up -d --wait
         make_bucket
         wait_for "REST catalog" curl -sf http://localhost:8181/v1/config ;;
@@ -62,18 +83,22 @@ classpath() {
 
 local_up() {
   need go "builds MinIO, Go 1.24 or later"; need mvn "resolves the Kafka and REST catalog jars"; need java "runs Kafka and the REST catalog"
+  ports_free
   mkdir -p data/minio data/logs
-  # MinIO: build the server once from source (it publishes no binaries or images any more).
-  if [[ ! -x lib/minio/bin/minio ]]; then
+  # MinIO: build the server once from source (it publishes no binaries or images any more),
+  # and again when MINIO_GO_VERSION changes.
+  if [[ ! -x lib/minio/bin/minio || "$(cat lib/minio/bin/.version 2>/dev/null)" != "$MINIO_GO_VERSION" ]]; then
     echo "building MinIO from source (first start only; log in data/logs/minio-build.log)"
+    rm -rf lib/minio/bin
     GOBIN="$DEMO/lib/minio/bin" go install "github.com/minio/minio@$MINIO_GO_VERSION" > data/logs/minio-build.log 2>&1 ||
       { tail -n 20 data/logs/minio-build.log >&2; exit 1; }
+    echo "$MINIO_GO_VERSION" > lib/minio/bin/.version
   fi
   MINIO_ROOT_USER="$AWS_ACCESS_KEY_ID" MINIO_ROOT_PASSWORD="$AWS_SECRET_ACCESS_KEY" \
     nohup lib/minio/bin/minio server data/minio --address localhost:9000 --console-address localhost:9001 \
     > data/logs/minio.log 2>&1 &
   echo $! > data/minio.pid
-  make_bucket
+  PID_FILE=data/minio.pid LOG_FILE=data/logs/minio.log make_bucket
 
   # Kafka and the REST catalog: released jars, resolved with Maven.
   classpath kafka
@@ -86,7 +111,7 @@ local_up() {
     -c data/kafka.properties >> data/logs/kafka-format.log 2>&1 || { tail -n 20 data/logs/kafka-format.log >&2; exit 1; }
   nohup java -Xmx1g -cp "lib/kafka/target/cp/*" kafka.Kafka data/kafka.properties > data/logs/kafka.log 2>&1 &
   echo $! > data/kafka.pid
-  wait_for Kafka bash -c 'exec 3<>/dev/tcp/localhost/29392'
+  PID_FILE=data/kafka.pid LOG_FILE=data/logs/kafka.log wait_for Kafka bash -c 'exec 3<>/dev/tcp/localhost/29392'
 
   CATALOG_WAREHOUSE="s3://warehouse/" \
   CATALOG_IO__IMPL=org.apache.iceberg.aws.s3.S3FileIO \
@@ -95,7 +120,7 @@ local_up() {
   CATALOG_JDBC_USER=user CATALOG_JDBC_PASSWORD=password CATALOG_JDBC_STRICT__MODE=true \
     nohup java -Xmx512m -cp "lib/rest/target/cp/*" org.apache.iceberg.rest.RESTCatalogServer > data/logs/rest.log 2>&1 &
   echo $! > data/rest.pid
-  wait_for "REST catalog" curl -sf http://localhost:8181/v1/config
+  PID_FILE=data/rest.pid LOG_FILE=data/logs/rest.log wait_for "REST catalog" curl -sf http://localhost:8181/v1/config
 }
 
 # Stop each service this script started, and wait until it has exited, so the next `up` gets
