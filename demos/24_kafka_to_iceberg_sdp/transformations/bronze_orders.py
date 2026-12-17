@@ -2,6 +2,9 @@
 
 Bronze keeps the raw payload, so silver can be rebuilt later without going back to Kafka.
 Each run reads what is new on the topic.
+
+It writes only string, bigint and timestamp columns. Kafka's int columns (partition,
+timestampType) are not selected, so no TINYINT or SMALLINT column reaches Iceberg (SPARK-62751).
 """
 import os
 
@@ -24,7 +27,7 @@ def bronze_orders() -> DataFrame:
         .select(
             F.col("key").cast("string").alias("order_key"),
             F.col("value").cast("string").alias("payload"),
-            F.col("offset").cast("bigint").alias("kafka_offset"),
+            F.col("offset").alias("kafka_offset"),
             F.col("timestamp").alias("ingested_at"),
         )
     )

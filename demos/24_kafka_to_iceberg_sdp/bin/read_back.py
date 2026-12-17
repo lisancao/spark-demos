@@ -18,9 +18,10 @@ catalog = load_catalog(
     uri=os.environ.get("ICEBERG_REST_URI", "http://localhost:8181"),
     **{
         "s3.endpoint": os.environ.get("S3_ENDPOINT", "http://localhost:9000"),
-        "s3.access-key-id": os.environ.get("AWS_ACCESS_KEY_ID", "demo-admin"),
-        "s3.secret-access-key": os.environ.get("AWS_SECRET_ACCESS_KEY", "demo-password"),
-        "s3.region": os.environ.get("AWS_REGION", "us-east-1"),
+        # The demo's fixed MinIO credentials (bin/env.sh, compose.yaml), not the caller's AWS ones.
+        "s3.access-key-id": "demo-admin",
+        "s3.secret-access-key": "demo-password",
+        "s3.region": "us-east-1",
     },
 )
 

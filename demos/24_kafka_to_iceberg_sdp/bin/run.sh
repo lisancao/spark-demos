@@ -7,27 +7,26 @@
 #  - in local mode spark-pipelines starts its Spark Connect server in a second JVM, which
 #    does not get --jars (the Iceberg classes are then "not found"), but every JVM reads
 #    SPARK_CONF_DIR/spark-defaults.conf.
-# The S3 credentials come from the AWS_* environment variables, not from this file.
-# Run this once per fresh environment (bin/demo.sh does): until SPARK-60555 ships in
-# Spark 4.4.0, a rerun can refresh tables in the wrong order.
+# The S3 credentials are the demo's fixed MinIO credentials from bin/env.sh, not from this file.
+# Run this once per fresh environment (bin/demo.sh does): until SPARK-62332 is fixed (targeted
+# for Spark 4.4.0), a rerun can lose a flow's dependency and refresh tables in the wrong order.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source .venv/bin/activate
-export AWS_ACCESS_KEY_ID="${AWS_ACCESS_KEY_ID:-demo-admin}" AWS_SECRET_ACCESS_KEY="${AWS_SECRET_ACCESS_KEY:-demo-password}"
-export AWS_REGION="${AWS_REGION:-us-east-1}"
+source bin/env.sh
 sed "s#@DEMO@#$PWD#g" spark-pipeline.template.yml > spark-pipeline.yml
 mkdir -p data/conf data/logs
 cp conf/log4j2.properties data/conf/
 cat > data/conf/spark-defaults.conf <<CONF
 spark.ui.enabled                          false
 spark.ui.showConsoleProgress              false
-spark.jars                                $(ls "$PWD"/jars/*.jar | paste -sd,)
+spark.jars                                $(ls "$PWD"/jars/*.jar | paste -sd, -)
 spark.sql.extensions                      org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
 spark.sql.catalog.lake                    org.apache.iceberg.spark.SparkCatalog
 spark.sql.catalog.lake.type               rest
-spark.sql.catalog.lake.uri                ${ICEBERG_REST_URI:-http://localhost:8181}
+spark.sql.catalog.lake.uri                $ICEBERG_REST_URI
 spark.sql.catalog.lake.io-impl            org.apache.iceberg.aws.s3.S3FileIO
-spark.sql.catalog.lake.s3.endpoint        ${S3_ENDPOINT:-http://localhost:9000}
+spark.sql.catalog.lake.s3.endpoint        $S3_ENDPOINT
 spark.sql.catalog.lake.s3.path-style-access true
 spark.sql.session.timeZone                UTC
 CONF
