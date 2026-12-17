@@ -2,7 +2,7 @@
 
 **Story.** One Apache Spark Declarative Pipelines (SDP) project takes order events from Kafka into a bronze Iceberg table, cleans them into silver, builds a gold revenue table, and proves the result by reading the tables back without Spark. The beats are the README's step-by-step section, in order, with every command and its real output.
 
-**Tape:** `kafka_to_iceberg.tape`, chapter format (1280x720). **Needs:** a fresh clone of the demo, Java 17 or 21, uv, Maven, Go 1.24 or later (for `local` services, which build MinIO from source), and port 15002 free. Nothing else is prepared before the take: beat 1 builds the venv, beat 2 downloads the jars, and beat 4 builds MinIO and resolves the Kafka and REST catalog classpaths.
+**Tape:** `kafka_to_iceberg.tape`, chapter format (1280x720). **Needs:** a fresh clone of the demo, Java 17 or 21, uv, Maven 3.8 or later, Go 1.24 or later (for `local` services, which build MinIO from source), and port 15002 free. Nothing else is prepared before the take: beat 1 builds the venv, beat 2 downloads the jars, and beat 4 builds MinIO and resolves the Kafka and REST catalog classpaths.
 
 ## Beats
 

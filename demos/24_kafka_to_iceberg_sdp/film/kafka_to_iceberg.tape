@@ -40,7 +40,7 @@ Sleep 4s
 
 # beat: orders | 5. Orders into Kafka
 Type "# 5. The orders into the Kafka topic orders, and the namespace lake.shop" Enter
-Type ".venv/bin/python bin/produce_orders.py 2>/dev/null" Enter
+Type ".venv/bin/python bin/produce_orders.py 2> data/logs/produce.log" Enter
 Wait
 Type ".venv/bin/python bin/create_namespace.py" Enter
 Wait
@@ -54,7 +54,7 @@ Sleep 8s
 
 # beat: silvergold | 7. Silver and gold: SQL materialized views
 Type "# 7. Silver parses and dedupes; gold is revenue per day" Enter
-Type "clear; grep -hv '^--' transformations/silver_orders.sql transformations/gold_daily_revenue.sql" Enter
+Type "grep -hv '^--' transformations/silver_orders.sql transformations/gold_daily_revenue.sql" Enter
 Wait
 Sleep 10s
 

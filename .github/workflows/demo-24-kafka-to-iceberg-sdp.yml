@@ -49,20 +49,25 @@ jobs:
       - name: Jars (checked against their published SHA-1)
         if: steps.jars.outputs.cache-hit != 'true'
         run: |
-          for i in 1 2 3 4; do bin/fetch_jars.sh && exit 0; sleep $((i * 90)); done
+          for i in 1 2 3 4; do
+            bin/fetch_jars.sh && exit 0
+            [[ $i -lt 4 ]] && sleep $((i * 90))
+          done
           exit 1
       - name: Pull the Compose images (anonymous, retried; Docker Hub rate-limits shared runner IPs)
         if: matrix.services == 'compose'
         run: |
           docker logout || true
-          for i in 1 2 3 4 5; do docker compose pull -q && exit 0; sleep $((i * 30)); done
+          for i in 1 2 3 4 5; do
+            docker compose pull -q && exit 0
+            [[ $i -lt 5 ]] && sleep $((i * 30))
+          done
           exit 1
       - name: First run from a clean state
         run: bin/demo.sh ${{ matrix.services }}
       - name: Second run from a clean state
         run: bin/demo.sh ${{ matrix.services }}
+      # bin/demo.sh saves the Compose logs to data/logs/compose.log before it removes the containers.
       - name: Logs
         if: failure()
-        run: |
-          tail -n 80 data/logs/*.log || true
-          docker compose logs --tail 80 || true
+        run: tail -n 80 data/logs/*.log || true

@@ -1,7 +1,8 @@
 """Create the pipeline's namespace (lake.shop) before the first run.
 
-A first run can fail when the catalog has no current namespace (SPARK-62202), so the demo
-makes it up front, through the REST catalog, without starting Spark.
+On Spark 4.1.4, SDP does not create the spec's `database` in the catalog: without this step the
+first dry-run stops with SCHEMA_NOT_FOUND for lake.shop. The demo makes it up front, through the
+REST catalog, without starting Spark.
 """
 import os
 

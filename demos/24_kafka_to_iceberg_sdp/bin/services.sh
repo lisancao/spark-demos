@@ -21,11 +21,11 @@ wait_for() {  # wait_for <what> <command...>
 }
 
 make_bucket() {
-  wait_for MinIO curl -sf http://localhost:9000/minio/health/live
+  wait_for MinIO curl -sf "$S3_ENDPOINT/minio/health/live"
   .venv/bin/python - <<'PY'
 import os
 from pyarrow.fs import S3FileSystem
-fs = S3FileSystem(endpoint_override="http://localhost:9000", access_key=os.environ["AWS_ACCESS_KEY_ID"],
+fs = S3FileSystem(endpoint_override=os.environ["S3_ENDPOINT"], access_key=os.environ["AWS_ACCESS_KEY_ID"],
                   secret_key=os.environ["AWS_SECRET_ACCESS_KEY"], region=os.environ["AWS_REGION"],
                   allow_bucket_creation=True)
 fs.create_dir("warehouse")
@@ -35,7 +35,8 @@ PY
 
 compose() {
   case "$action" in
-    up) docker compose up -d --wait
+    up) mkdir -p data/logs
+        docker compose up -d --wait
         make_bucket
         wait_for "REST catalog" curl -sf http://localhost:8181/v1/config ;;
     down) docker compose down -v ;;

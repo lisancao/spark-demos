@@ -5,7 +5,7 @@
 Run on 2026-12-16 on a Linux x86_64 dev box (kernel 7.0.0), from a fresh clone of commit `e43c02c`, with `bin/demo.sh local`:
 
 - Apache Spark 4.1.4 (`pyspark[pipelines]==4.1.4`), OpenJDK 21.0.13, Python 3.12.3, uv 0.13.5
-- `iceberg-spark-runtime-4.1_2.13-1.12.0.jar`, `iceberg-aws-bundle-1.12.0.jar`, `spark-sql-kafka-0-10_2.13-4.1.4.jar`, `kafka-clients-3.9.1.jar`, each checked against its published SHA-1
+- `iceberg-spark-runtime-4.1_2.13-1.12.0.jar`, `iceberg-aws-bundle-1.12.0.jar`, `spark-sql-kafka-0-10_2.13-4.1.4.jar`, `spark-token-provider-kafka-0-10_2.13-4.1.4.jar`, `kafka-clients-3.9.1.jar`, `commons-pool2-2.12.1.jar`, each checked against its published SHA-1
 - Kafka broker 4.0.0 (`kafka_2.13-4.0.0.jar`); Iceberg REST catalog `org.apache.iceberg.rest.RESTCatalogServer` from `iceberg-open-api-1.12.0-test-fixtures.jar` with a SQLite backend and `S3FileIO`; MinIO built with Go 1.27.5 from `github.com/minio/minio@v0.0.0-20260212201848-7aac2a2c5b7c`
 - PyIceberg 0.12.0, pyarrow 26.0.1, DuckDB 2.0.1
 
@@ -41,6 +41,27 @@ read-back passed
 ```
 
 Of the 1,248 messages, 48 are replays of an earlier order and 61 carry test orders, so silver keeps 1,139 orders. Gold counts the 1,012 placed orders (silver without the cancelled ones) across 7 days.
+
+## Checks on 2026-12-17 (commit `c426033`)
+
+Run on a clean Linux x86_64 worker (OpenJDK 21.0.13, Maven 3.8.7, Go 1.27.5, uv 0.13.5), each from a fresh clone.
+
+- **No namespace step.** With `bin/create_namespace.py` left out, `bin/run.sh` stops at the dry-run while it creates the dataflow graph. SDP on Spark 4.1.4 does not create the spec's `database: shop`:
+
+  ```
+  pyspark.errors.exceptions.connect.AnalysisException: [SCHEMA_NOT_FOUND] The schema `lake`.`shop` cannot be found. Verify the spelling and correctness of the schema and catalog.
+  ```
+
+  The REST catalog log has `NoSuchNamespaceException: Namespace does not exist: shop`.
+- **Spark 4.3.0.** `SPARK_VERSION=4.3.0 bin/setup.sh`, `bin/fetch_jars.sh` (the Iceberg 1.12.0 runtime for Spark 4.1, with `spark-sql-kafka-0-10_2.13-4.3.0`, `kafka-clients-3.9.2` and `commons-pool2-2.13.1`), then `bin/demo.sh local`. The dry-run fails when it creates the dataflow graph:
+
+  ```
+  class org.apache.iceberg.spark.source.SparkView can not implement org.apache.spark.sql.connector.catalog.View, because it is not an interface (org.apache.spark.sql.connector.catalog.View is in unnamed module of loader 'app')
+  ```
+
+- **AWS settings in the caller's shell.** `bin/demo.sh local` with `AWS_PROFILE`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `AWS_ENDPOINT_URL` and `AWS_REGION` set to dummy values passed: `bin/env.sh` replaces them with the demo's MinIO settings.
+- **Interrupted jar download.** `bin/fetch_jars.sh` stopped after two jars left the old `jars/` in place and no staging folder. With no `jars/` before it, an interrupted download left no `jars/`, and `bin/demo.sh` stopped with `no complete jars/: run bin/fetch_jars.sh first`.
+- **`bin/services.sh local down` twice.** The first prints `rest stopped`, `kafka stopped`, `minio stopped` after each process has exited; the second does nothing and exits 0.
 
 ## Found while building this
 

@@ -1,8 +1,8 @@
-# Demo 24: ETL on Apache Iceberg with Apache Spark Declarative Pipelines, from Kafka to gold
+# Demo 24: ETL on Apache Iceberg with Apache Spark Declarative Pipelines (SDP), from Kafka to gold
 
-Ingest order events from Kafka into a bronze Apache Iceberg table, clean them into silver, and build a gold revenue table, all as one Apache Spark Declarative Pipelines (SDP) project. The tables live in MinIO (S3-compatible storage) behind an Iceberg REST catalog, so engines other than Spark can read them. The demo proves that: PyIceberg and DuckDB read the tables back without Spark.
+Ingest order events from Kafka into a bronze Apache Iceberg table, clean them into silver, and build a gold revenue table, all as one Apache Spark Declarative Pipelines (SDP) project. The tables live in MinIO (S3-compatible storage) behind an Iceberg REST catalog, so engines other than Spark can read them. The demo proves that: PyIceberg reads every table back without Spark, and DuckDB queries the gold table from PyIceberg's scan.
 
-Every run checks itself. `bin/generate.py` makes 1,200 orders from a fixed seed, including 61 test orders and 48 messages that the producer sends twice, and computes the expected gold table in plain Python. After the pipeline runs, `bin/read_back.py` reads each Iceberg table from MinIO and fails unless every row count and every day of revenue match. Two clean runs in a row on Spark 4.1.4 and Iceberg 1.12.0 matched all 7 days ([NOTES.md](NOTES.md)).
+Every run checks itself. `bin/generate.py` makes 1,200 orders from a fixed seed, including 61 test orders and 48 messages that the producer sends twice, and computes the expected gold table in plain Python. After the pipeline runs, `bin/read_back.py` reads each Iceberg table from MinIO and fails unless the row count of every table, every row of the gold table and the DuckDB revenue total match. Two clean runs in a row on Spark 4.1.4 and Iceberg 1.12.0 matched all 7 days ([NOTES.md](NOTES.md)).
 
 ```
 Kafka topic "orders" ──stream──► bronze_orders        streaming table, Python: every message, raw
@@ -13,12 +13,12 @@ Kafka topic "orders" ──stream──► bronze_orders        streaming table,
                                      ▼
                                  gold_daily_revenue   materialized view, SQL: orders and revenue per day
                                      │
-                 Iceberg REST catalog + MinIO  ──►  PyIceberg, DuckDB, Spark SQL, Trino, BI tools
+                 Iceberg REST catalog + MinIO  ──►  PyIceberg and DuckDB, checked on every run
 ```
 
 ## 🚀 Run it
 
-You need Docker with Compose v2, Java 17 or 21, and [`uv`](https://docs.astral.sh/uv/). Run from this folder:
+You need Docker with Compose v2, Java 17 or 21, [`uv`](https://docs.astral.sh/uv/), and port 15002 free (`spark-pipelines` starts its Spark Connect server there). The runs recorded here are on Linux x86_64. Run from this folder:
 
 ```bash
 bin/setup.sh        # .venv with pyspark[pipelines]==4.1.4, pyiceberg 0.12.0 and duckdb 2.0.1
@@ -43,11 +43,13 @@ ok   DuckDB total revenue 128032.72 (expected 128032.72)
 read-back passed
 ```
 
-Without Docker, `bin/demo.sh local` starts the same three services on the same ports (Kafka 29392, MinIO 9000, REST catalog 8181). It builds MinIO from source with `go install` (Go 1.24 or later), and runs released Kafka 4.0.0 and Iceberg 1.12.0 jars that Maven resolves (`lib/kafka/pom.xml`, `lib/rest/pom.xml`).
+Without Docker, `bin/demo.sh local` starts the same three services on the same ports (Kafka 29392, MinIO 9000, REST catalog 8181). It also needs **Go 1.24 or later** and **Maven 3.8 or later**: it builds MinIO from source with `go install`, and runs released Kafka 4.0.0 and Iceberg 1.12.0 jars that Maven resolves (`lib/kafka/pom.xml`, `lib/rest/pom.xml`). `bin/services.sh local up` stops with a message if `go`, `mvn` or `java` is missing.
+
+Downloads come from PyPI, Maven Central and the Go module proxy. To use mirrors, set `UV_DEFAULT_INDEX` (Python), `MAVEN_REPO` (the jars in step 2), a mirror in `~/.m2/settings.xml` (Maven) and `GOPROXY` (Go).
 
 ## Step by step
 
-`bin/demo.sh local` runs these commands in this order, from this folder. Each GIF is that step from one recording, made from a fresh clone on a clean Linux machine with Spark 4.1.4 ([film/storyboard.md](film/storyboard.md)).
+Run the steps in order, from this folder. Steps 1 and 2 are what `bin/demo.sh` needs first. Steps 3, 4, 5, 8 and 9 are what `bin/demo.sh local` runs, and it does step 10 when it exits. Steps 6 and 7 only show the pipeline code. Each GIF is that step from one recording, made from a fresh clone on a clean Linux machine with Spark 4.1.4 ([film/storyboard.md](film/storyboard.md)).
 
 ### 1. Build the Python environment
 
@@ -65,7 +67,7 @@ PySpark with the pipelines extra, PyIceberg and DuckDB.
 bin/fetch_jars.sh
 ```
 
-The Iceberg Spark runtime, the Iceberg AWS bundle (the AWS SDK that Iceberg's `S3FileIO` uses to write to MinIO) and the Kafka connector with its two dependencies, each checked against its published SHA-1.
+Six jars: the Iceberg Spark runtime, the Iceberg AWS bundle (the AWS SDK that Iceberg's `S3FileIO` uses to write to MinIO), and the Kafka connector with its three dependencies (`spark-token-provider-kafka`, `kafka-clients` and `commons-pool2`). Each is checked against its published SHA-1. `jars/` is replaced only when all six pass.
 
 ![Terminal recording of step 2: six jars downloaded, each with its SHA-1 and ok](film/gifs/02-jars.gif)
 
@@ -93,11 +95,11 @@ bin/services.sh local up
 ### 5. Send the orders to Kafka and create the namespace
 
 ```bash
-.venv/bin/python bin/produce_orders.py 2>/dev/null
+.venv/bin/python bin/produce_orders.py 2> data/logs/produce.log
 .venv/bin/python bin/create_namespace.py
 ```
 
-`2>/dev/null` hides Spark's startup log.
+Spark's startup log goes to `data/logs/produce.log`; if the producer fails, the error is there. SDP does not create the spec's `database`: without `create_namespace.py`, the dry-run stops with `[SCHEMA_NOT_FOUND] The schema lake.shop cannot be found` ([NOTES.md](NOTES.md)).
 
 ![Terminal recording of step 5: 1248 messages produced to the orders topic, namespace shop created](film/gifs/05-orders.gif)
 
@@ -149,7 +151,7 @@ bin/services.sh local down
 
 ![Terminal recording of step 10: the services stop](film/gifs/10-down.gif)
 
-To run the steps again, run `bin/services.sh local down`, delete `data/`, and start from step 3. Rerunning the pipeline on the same tables is not safe until SPARK-60555 ships (see below).
+`bin/services.sh local down` waits until each service has exited. To run the steps again, delete `data/` and start from step 3. Don't rerun the pipeline on the same tables: until SPARK-62332 is fixed, a rerun can refresh them in the wrong order (see below).
 
 ## How the pipeline is built
 
@@ -163,20 +165,20 @@ To run the steps again, run `bin/services.sh local down`, delete `data/`, and st
 
 SDP infers the order from the table references: bronze first, then silver, then gold. No file calls `.write`, `saveAsTable` or `start()`.
 
-The Iceberg catalog `lake` is Iceberg's `SparkCatalog` with `type=rest` and `io-impl=org.apache.iceberg.aws.s3.S3FileIO`, pointed at MinIO with path-style access. The S3 credentials come from the `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables. The defaults (`demo-admin` / `demo-password`) are for this local demo only. The pipeline's checkpoints (`storage`) stay on the local disk in `data/pipeline-storage`.
+The Iceberg catalog `lake` is Iceberg's `SparkCatalog` with `type=rest` and `io-impl=org.apache.iceberg.aws.s3.S3FileIO`, pointed at MinIO with path-style access. The S3 settings are in [`bin/env.sh`](bin/env.sh), which every script reads. The credentials (`demo-admin` / `demo-password`) are fixed and are the same ones `compose.yaml` gives MinIO and the REST catalog. The scripts ignore any AWS profile, keys or endpoint in your shell, so a shell set up for real AWS does not send those to MinIO. These credentials are for this local demo only. The pipeline's checkpoints (`storage`) stay on the local disk in `data/pipeline-storage`.
 
 ## Workarounds for known issues
 
-The demo avoids each of these open issues. Each workaround is labeled at the line it affects.
+The demo avoids each of these open issues. Each workaround has a comment in the file it affects.
 
 | Issue | What the demo does |
 |---|---|
-| A rerun can refresh tables in the wrong order (SPARK-60555, fix targeted for Spark 4.4.0) | `bin/demo.sh` runs the pipeline once per clean environment. The demo has no "run it again" step. |
-| Static settings in the pipeline spec can fail to apply at startup (SPARK-61825) | The catalog, jars and SQL extensions are not in `spark-pipeline.yml`. `bin/run.sh` writes them to a generated `data/conf/spark-defaults.conf`. |
-| A first run can fail when the catalog has no current namespace (SPARK-62202) | `bin/create_namespace.py` creates `shop` through the REST catalog before the first run. |
-| A narrow integer column can be rejected by a wider Iceberg type on a later run (SPARK-62751) | Bronze casts every Kafka column explicitly (`offset` to `bigint`). |
+| A rerun can lose a flow's dependency on its upstream table and refresh the two at the same time (SPARK-62332, fix targeted for Spark 4.4.0; SPARK-60555 was closed as its duplicate) | `bin/demo.sh` runs the pipeline once per clean environment. The demo has no "run it again" step. |
+| Static or core Spark settings in a pipeline's configuration fail every flow with `CANNOT_MODIFY_STATIC_CONFIG` (SPARK-61825) | The catalog, jars and SQL extensions are not in `spark-pipeline.yml`. `bin/run.sh` writes them to a generated `data/conf/spark-defaults.conf`. |
+| On Spark 4.1.4, SDP does not create the spec's `database` in the catalog. The first run stops with `SCHEMA_NOT_FOUND` for `lake.shop` (recorded in [NOTES.md](NOTES.md)) | `bin/create_namespace.py` creates `shop` through the REST catalog, with PyIceberg, before the first run. |
+| Schema merging rejects TINYINT and SMALLINT columns against a wider integer column (SPARK-62751) | Bronze writes only string, bigint and timestamp columns. It does not select Kafka's int columns (`partition`, `timestampType`), so the issue does not arise. |
 | Grouped aggregations fail in Python pipeline functions (open P1) | Silver and gold are SQL. |
-| A streaming read of a fully refreshed materialized view replays rows (SPARK-62025); streaming reads of Iceberg tables have open initial-load issues | The only streaming read is bronze from Kafka. Silver and gold are materialized views that read their input in batch. |
+| A streaming table that reads a materialized view from the same pipeline duplicates rows on every run (SPARK-62025); streaming reads of Iceberg tables have open initial-load issues | The only streaming read is bronze from Kafka. Silver and gold are materialized views that read their input in batch. |
 | In local mode, `spark-pipelines` starts its Spark Connect server in a second JVM that doesn't get `--jars` | The jars go in `spark-defaults.conf` (`spark.jars`), which every JVM reads. |
 
 ## 🚧 Compatibility
@@ -187,20 +189,20 @@ The demo avoids each of these open issues. Each workaround is labeled at the lin
 | Apache Iceberg Spark runtime | `iceberg-spark-runtime-4.1_2.13:1.12.0` | Iceberg 1.12.0 publishes no runtime for Spark 4.2 or 4.3 |
 | Iceberg AWS bundle | `iceberg-aws-bundle:1.12.0` | The AWS SDK for `S3FileIO` |
 | Iceberg REST catalog | `apache/iceberg-rest-fixture:1.10.1` (Compose), or `RESTCatalogServer` from the 1.12.0 jars (local) | A test fixture with a SQLite backend, not a production catalog |
-| MinIO | `chainguard/minio` pinned by digest (Compose), or MinIO's last source commit built with `go install` (local) | MinIO no longer publishes images or binaries, and its GitHub repository is archived. Any S3-compatible store works: change the endpoint in `bin/run.sh`, `bin/read_back.py` and the catalog settings. |
+| MinIO | `chainguard/minio` pinned by digest (Compose), or MinIO's last source commit built with `go install` (local) | MinIO no longer publishes images or binaries, and its GitHub repository is archived. MinIO is the only store this demo runs. The S3 endpoint and credentials are in `bin/env.sh` for every script, and in `compose.yaml` for the Compose services. |
 | Kafka broker | 4.0.0 | Spark's Kafka connector uses kafka-clients 3.9.1 on Spark 4.1.4 |
 | PyIceberg | 0.12.0 | Reads the tables back without Spark |
 | DuckDB | 2.0.1 | Queries the gold table from PyIceberg's scan |
 
-**Spark 4.3.0 does not work yet.** The Iceberg 1.12.0 runtime for Spark 4.1 fails on Spark 4.3.0 with `IncompatibleClassChangeError` on the first catalog call, and Iceberg has not released a Spark 4.3 runtime ([demo 23's NOTES](../23_app_analytics_sdp/NOTES.md) records the error). Once it does, set `ICEBERG_SPARK_RUNTIME` in [`versions.env`](versions.env) and run with `SPARK_VERSION=4.3.0`.
+**Spark 4.3.0 does not work yet.** Iceberg has not released a Spark 4.3 runtime, and the 1.12.0 runtime for Spark 4.1 fails on Spark 4.3.0 when the pipeline graph is created: `class org.apache.iceberg.spark.source.SparkView can not implement org.apache.spark.sql.connector.catalog.View, because it is not an interface`. [NOTES.md](NOTES.md) records that run. Once Iceberg releases a Spark 4.3 runtime, set `ICEBERG_SPARK_RUNTIME` in [`versions.env`](versions.env) and run with `SPARK_VERSION=4.3.0`.
 
 ## What this demo leaves to you
 
-- **Incremental reruns:** a second `spark-pipelines run` would read only the new Kafka messages into bronze and refresh silver and gold. Because of SPARK-60555, this demo doesn't show it.
-- **Change data capture:** Auto CDC (`dp.create_auto_cdc_flow`) applies inserts, updates and deletes, and needs Spark 4.3 or later, so it can't run on Iceberg until a Spark 4.3 runtime exists.
+- **Incremental reruns:** a second `spark-pipelines run` would read only the new Kafka messages into bronze and refresh silver and gold. Because of SPARK-62332, this demo doesn't show it.
+- **Change data capture:** Auto CDC (`dp.create_auto_cdc_flow`) applies inserts, updates and deletes. The API first appears in Spark 4.2.0, and the programming guide documents it from Spark 4.3.0. No released Iceberg runtime supports either version, so this demo can't use it on Iceberg yet.
 - **A production catalog and storage:** the REST catalog here is Iceberg's test fixture, and the S3 credentials are fixed. Use a production REST catalog and your cloud's object storage with real credentials.
 - **Data quality tests:** this demo checks its output with its own script. For declared tests on the same tables, dbt's testing is more complete than anything SDP has today.
 
 ## 🧪 Verification
 
-[`.github/workflows/demo-24-kafka-to-iceberg-sdp.yml`](../../.github/workflows/demo-24-kafka-to-iceberg-sdp.yml) runs `bin/demo.sh` twice from a clean state, once with Compose and once with local services, and fails if `bin/read_back.py` finds any difference. [NOTES.md](NOTES.md) records the environment and the output of the runs.
+[`.github/workflows/demo-24-kafka-to-iceberg-sdp.yml`](../../.github/workflows/demo-24-kafka-to-iceberg-sdp.yml) runs `bin/demo.sh` twice in a row for each way of starting the services, Compose and local, so four runs from a clean state. A run fails if `bin/read_back.py` finds any difference: a row count of any table, any row of the gold table, or the DuckDB total. It does not compare the bronze and silver rows one by one. [NOTES.md](NOTES.md) records the environment and the output of the runs.
