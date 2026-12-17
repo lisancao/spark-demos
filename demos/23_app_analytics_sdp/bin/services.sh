@@ -54,26 +54,38 @@ local_up() {
   sed "\$a log.dirs=$DEMO/data/kafka" conf/kafka.properties > data/kafka.properties
   java -cp "lib/kafka/target/cp/*" kafka.tools.StorageTool format --standalone \
     -t "$(java -cp "lib/kafka/target/cp/*" kafka.tools.StorageTool random-uuid)" -c data/kafka.properties >/dev/null
-  nohup java -Xmx1g -cp "lib/kafka/target/cp/*" kafka.Kafka data/kafka.properties > data/logs/kafka.log 2>&1 &
+  # Absolute paths in the command line let local_down check that a PID is still this demo's.
+  nohup java -Xmx1g -cp "$DEMO/lib/kafka/target/cp/*" kafka.Kafka "$DEMO/data/kafka.properties" > data/logs/kafka.log 2>&1 &
   echo $! > data/kafka.pid
   wait_for Kafka bash -c 'exec 3<>/dev/tcp/localhost/29392'
 
   CATALOG_WAREHOUSE="file://$DEMO/data/warehouse" \
   CATALOG_URI="jdbc:sqlite:$DEMO/data/rest-catalog.db" \
   CATALOG_JDBC_USER=user CATALOG_JDBC_PASSWORD=password CATALOG_JDBC_STRICT__MODE=true \
-    nohup java -Xmx512m -cp "lib/rest/target/cp/*" org.apache.iceberg.rest.RESTCatalogServer > data/logs/rest.log 2>&1 &
+    nohup java -Xmx512m -cp "$DEMO/lib/rest/target/cp/*" org.apache.iceberg.rest.RESTCatalogServer > data/logs/rest.log 2>&1 &
   echo $! > data/rest.pid
   wait_for "REST catalog" curl -sf http://localhost:8181/v1/config
 }
 
+ours() {  # ours <pid> <main class>: the PID is still this demo's process, not a reused one
+  local args
+  args="$(ps -ww -p "$1" -o args= 2>/dev/null)" || return 1
+  [[ "$args" == *"$DEMO/lib/"* && "$args" == *" $2"* ]]
+}
+
 local_down() {
-  # Wait for each process to exit, so a restart right after this can bind the same ports.
-  for p in rest kafka; do
-    [[ -f data/$p.pid ]] || continue
-    pid="$(cat data/$p.pid)"
-    kill "$pid" 2>/dev/null || continue
-    for _ in $(seq 150); do kill -0 "$pid" 2>/dev/null || break; sleep 0.2; done
-    kill -0 "$pid" 2>/dev/null && kill -9 "$pid" 2>/dev/null || true
+  # Stop only processes that are still this demo's (a PID file can outlive its process, for
+  # example after a reboot), and wait for each to exit so a restart can bind the same ports.
+  for p in rest:org.apache.iceberg.rest.RESTCatalogServer kafka:kafka.Kafka; do
+    pidfile="data/${p%%:*}.pid"; class="${p#*:}"
+    [[ -f $pidfile ]] || continue
+    pid="$(cat "$pidfile")"
+    if ours "$pid" "$class"; then
+      kill "$pid" 2>/dev/null || true
+      for _ in $(seq 150); do ours "$pid" "$class" || break; sleep 0.2; done
+      ours "$pid" "$class" && kill -9 "$pid" 2>/dev/null || true
+    fi
+    rm -f "$pidfile"
   done
   PGBIN="${PGBIN:-$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)}"
   [[ -d data/pg ]] && "$PGBIN/pg_ctl" -s -D data/pg -m fast stop || true
@@ -83,5 +95,5 @@ case "$mode:$action" in
   compose:up|compose:down|compose:logs) compose ;;
   local:up) local_up ;;
   local:down) local_down ;;
-  *) echo "usage: bin/services.sh compose|local up|down" >&2; exit 2 ;;
+  *) echo "usage: bin/services.sh compose up|down|logs, or bin/services.sh local up|down" >&2; exit 2 ;;
 esac

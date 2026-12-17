@@ -1,5 +1,6 @@
 # The app's Postgres, a Kafka broker for app events, and an Iceberg REST catalog.
-# Images are pinned by digest. Spark runs on the host. Start it with bin/services.sh compose up, which sets DEMO_DIR,
+# Images are pinned by digest. Host ports bind to 127.0.0.1 only, so the demo's default passwords
+# are not reachable from other machines. Spark runs on the host. Start it with bin/services.sh compose up, which sets DEMO_DIR,
 # DEMO_UID and DEMO_GID and creates data/warehouse first.
 #
 # The REST catalog writes table metadata and Spark writes data files into the same
@@ -13,7 +14,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "55432:5432"
+      - "127.0.0.1:55432:5432"
     volumes:
       - ./data/app.sql:/docker-entrypoint-initdb.d/01-app.sql:ro
       - ./conf/reader.sql:/docker-entrypoint-initdb.d/02-reader.sql:ro
@@ -27,7 +28,7 @@ services:
     image: apache/kafka:4.0.0@sha256:3f7b939115cd4872e9cee9369d80bd69712fde55f9902f46d793f64848dedc75
     container_name: app-analytics-kafka
     ports:
-      - "29392:29392"
+      - "127.0.0.1:29392:29392"
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -57,7 +58,7 @@ services:
     environment:
       CATALOG_WAREHOUSE: file://${DEMO_DIR:?run bin/services.sh compose up}/data/warehouse
     ports:
-      - "8181:8181"
+      - "127.0.0.1:8181:8181"
     volumes:
       - ${DEMO_DIR:?run bin/services.sh compose up}/data/warehouse:${DEMO_DIR}/data/warehouse
       # A user name for DEMO_UID (written by bin/services.sh compose up); Hadoop needs one.

@@ -7,12 +7,14 @@
 #  - in local mode spark-pipelines starts its Spark Connect server in a second JVM, which
 #    does not get --jars (the Iceberg classes are then "not found"), but every JVM reads
 #    SPARK_CONF_DIR/spark-defaults.conf.
-# Run this once per fresh environment (bin/demo.sh does): until SPARK-60555 ships in
-# Spark 4.4.0, a rerun can refresh tables in the wrong order.
+# Run this once per fresh environment (bin/demo.sh does): a rerun can refresh tables in the
+# wrong order (SPARK-62332, also filed as SPARK-60555; open, with no fix version).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source .venv/bin/activate
-sed "s#@DEMO@#$PWD#g" spark-pipeline.template.yml > spark-pipeline.yml
+# A plain string replace, so no character in the path has a special meaning here.
+python -c 'import sys; t = open(sys.argv[1]).read(); open(sys.argv[2], "w").write(t.replace("@DEMO@", sys.argv[3]))' \
+  spark-pipeline.template.yml spark-pipeline.yml "$PWD"
 mkdir -p data/conf data/logs
 cp conf/log4j2.properties data/conf/
 cat > data/conf/spark-defaults.conf <<CONF

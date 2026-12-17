@@ -16,7 +16,7 @@ App events ──► Kafka ──────────────stream─�
 
 ## 🚀 Run it
 
-You need Docker with Compose v2, Java 17 or 21, [`uv`](https://docs.astral.sh/uv/), and a free port 15002: the local Spark Connect client that `spark-pipelines` starts always uses `sc://localhost:15002`. Use a checkout path without spaces, `#`, `&` or commas, because the scripts put it into a `file://` URI and a comma-separated jar list. Run from this folder:
+You need Docker with Compose v2, Java 17 or 21, [`uv`](https://docs.astral.sh/uv/), and a free port 15002: the local Spark Connect client that `spark-pipelines` starts always uses `sc://localhost:15002`. Use a checkout path without spaces, commas, `#`, `?` or `%`, because the scripts put it into `file://` URIs and a comma-separated jar list. Run from this folder:
 
 ```bash
 bin/setup.sh        # .venv with pyspark[pipelines]==4.1.4 and pyiceberg 0.12.0
@@ -130,7 +130,7 @@ bin/services.sh local down
 
 ![Terminal recording of step 9. Stop the services](film/gifs/09-down.gif)
 
-To run the steps again, delete `data/` and start from step 3. A pipeline rerun on the same tables isn't safe until SPARK-60555 ships (see below).
+To run the steps again, run `bin/services.sh local down` (safe when nothing is running), delete `data/`, and start from step 3. Don't run the pipeline again on the same tables: a rerun can refresh them in the wrong order (SPARK-62332, see below).
 
 ## How the pipeline is built
 
@@ -144,7 +144,7 @@ To run the steps again, delete `data/` and start from step 3. A pipeline rerun o
 
 SDP infers the order from the table references: the two bronze snapshots and the event stream run first, then the metric views.
 
-The pipeline reads the database through a read-only login (`conf/reader.sql`). In a real app, point `APP_DB_URL`, `APP_DB_USER` and `APP_DB_PASSWORD` at a read replica. A JDBC snapshot rereads the whole table on each run, so it suits small app tables. When the tables grow, change data capture (Debezium into Kafka, then Auto CDC on Spark 4.3 and later) fits better. This demo doesn't cover that.
+The pipeline reads the database through a read-only login (`conf/reader.sql`). In a real app, point `APP_DB_URL`, `APP_DB_USER` and `APP_DB_PASSWORD` at a read replica. A JDBC snapshot rereads the whole table on each run, so it suits small app tables. When the tables grow, change data capture (Debezium into Kafka, then SDP's Auto CDC) fits better. Auto CDC needs Spark 4.2 or later, so it doesn't work with this demo's Iceberg stack: Iceberg has no Spark 4.2 or 4.3 runtime yet. This demo doesn't cover that.
 
 ## Workarounds for known issues
 
@@ -152,7 +152,7 @@ The demo avoids each of these open issues. Each workaround is labeled at the lin
 
 | Issue | What the demo does |
 |---|---|
-| A rerun can refresh tables in the wrong order (SPARK-60555, fix targeted for Spark 4.4.0) | `bin/demo.sh` runs the pipeline once per clean environment. The demo has no "run it again" step. |
+| A rerun can refresh tables in the wrong order (SPARK-62332, also filed as SPARK-60555; open, no fix version yet) | `bin/demo.sh` deletes `data/` (warehouse and pipeline storage) and runs the pipeline once per clean environment. The demo has no "run it again" step. |
 | Static settings in the pipeline spec can fail to apply at startup (SPARK-61825) | The catalog, jars and SQL extensions are not in `spark-pipeline.yml`. `bin/run.sh` writes them to a generated `data/conf/spark-defaults.conf`. |
 | A first run can fail when the catalog has no current namespace (SPARK-62202) | `bin/create_namespace.py` creates `app` through the REST catalog before the first run. |
 | A narrow integer column can be rejected by a wider Iceberg type on a later run (SPARK-62751) | Bronze casts Postgres `integer` to `bigint` and `numeric` to `decimal(10,2)`. |
@@ -171,12 +171,12 @@ The demo avoids each of these open issues. Each workaround is labeled at the lin
 | Kafka broker | 4.0.0 | Spark's Kafka connector uses kafka-clients 3.9.1 on Spark 4.1.4 |
 | PyIceberg | 0.12.0 | Reads the tables back without Spark |
 
-**Spark 4.2 and 4.3 have no released Iceberg runtime yet, and Spark 4.3.0 does not work with the 4.1 runtime.** With the Iceberg 1.12.0 runtime, the first catalog call fails with `IncompatibleClassChangeError: class org.apache.iceberg.spark.source.SparkView can not implement org.apache.spark.sql.connector.catalog.View, because it is not an interface`. Spark 4.3 changed that API, and Iceberg's source tree at 1.12.0 has modules for Spark up to 4.2 only. Once Iceberg publishes a Spark 4.3 runtime, set `ICEBERG_SPARK_RUNTIME` in [`versions.env`](versions.env) and run with `SPARK_VERSION=4.3.0`.
+**Spark 4.2 and 4.3 have no released Iceberg runtime yet, and Spark 4.3.0 does not work with the 4.1 runtime.** With the Iceberg 1.12.0 runtime, the first catalog call fails with `IncompatibleClassChangeError: class org.apache.iceberg.spark.source.SparkView can not implement org.apache.spark.sql.connector.catalog.View, because it is not an interface`. Spark 4.3 changed that API, and Iceberg's source tree at 1.12.0 has modules for Spark up to 4.2 only. Once an Iceberg release publishes a Spark 4.3 runtime, set both `ICEBERG_VERSION` (to that release) and `ICEBERG_SPARK_RUNTIME` in [`versions.env`](versions.env), then run `SPARK_VERSION=4.3.0 bin/setup.sh` and `SPARK_VERSION=4.3.0 bin/fetch_jars.sh` again before `bin/demo.sh`. For a Spark 4.2 runtime, also add a `4.2.*` case with that release's Kafka connector versions to `bin/fetch_jars.sh`.
 
 ## What this design leaves to you
 
 - **Serving:** SDP builds and refreshes the tables. It does not serve dashboard queries. Point Metabase, Superset or another BI tool at an engine that reads the Iceberg REST catalog. This demo checks only the PyIceberg read path.
-- **Scheduling:** SDP has no scheduler. Each refresh is one `spark-pipelines run`. Because of SPARK-60555, this demo doesn't show recurring runs.
+- **Scheduling:** SDP has no scheduler. Each refresh is one `spark-pipelines run`. Because of SPARK-62332, this demo doesn't show recurring runs.
 - **Other sources:** Spark reads JDBC and Kafka directly. SaaS sources such as a CRM need a connector, for example Airbyte or dlt landing data in Iceberg first. dbt models can also run on the same Iceberg tables.
 
 ## 🧪 Verification
