@@ -13,7 +13,7 @@ The Compose path (`bin/demo.sh compose`, with `chainguard/minio` and `apache/ice
 
 ## Four clean runs, Spark 4.1.4
 
-All four runs printed the same lines. The Compose runs print no `Kafka ready` line, because Compose waits for the Kafka health check itself:
+Evidence record: the full output of `bin/demo.sh local`, uncut. All four runs printed the same lines. The Compose runs print no `Kafka ready` line, because Compose waits for the Kafka health check itself:
 
 ```
 messages=1248 orders=1200 replayed=48 test=61 silver_rows=1139 gold_days=7
@@ -46,30 +46,11 @@ Of the 1,248 messages, 48 are replays of an earlier order and 61 carry test orde
 
 Run on a clean Linux x86_64 worker (OpenJDK 21.0.13, Maven 3.8.7, Go 1.27.5, uv 0.13.5), each from a fresh clone.
 
-- **No namespace step.** With `bin/create_namespace.py` left out, `bin/run.sh` stops at the dry-run while it creates the dataflow graph. SDP on Spark 4.1.4 does not create the spec's `database: shop`:
-
-  ```
-  pyspark.errors.exceptions.connect.AnalysisException: [SCHEMA_NOT_FOUND] The schema `lake`.`shop` cannot be found. Verify the spelling and correctness of the schema and catalog.
-  ```
-
-  The REST catalog log has `NoSuchNamespaceException: Namespace does not exist: shop`.
-- **Spark 4.3.0.** `SPARK_VERSION=4.3.0 bin/setup.sh`, `bin/fetch_jars.sh` (the Iceberg 1.12.0 runtime for Spark 4.1, with `spark-sql-kafka-0-10_2.13-4.3.0`, `kafka-clients-3.9.2` and `commons-pool2-2.13.1`), then `bin/demo.sh local`. The dry-run fails when it creates the dataflow graph:
-
-  ```
-  class org.apache.iceberg.spark.source.SparkView can not implement org.apache.spark.sql.connector.catalog.View, because it is not an interface (org.apache.spark.sql.connector.catalog.View is in unnamed module of loader 'app')
-  ```
-
+- **No namespace step.** With `bin/create_namespace.py` left out, `bin/run.sh` stops at the dry-run while it creates the dataflow graph. SDP on Spark 4.1.4 does not create the spec's `database: shop` (error under "Found while building this").
+- **Spark 4.3.0.** `SPARK_VERSION=4.3.0 bin/setup.sh`, `bin/fetch_jars.sh` (the Iceberg 1.12.0 runtime for Spark 4.1, with `spark-sql-kafka-0-10_2.13-4.3.0`, `kafka-clients-3.9.2` and `commons-pool2-2.13.1`), then `bin/demo.sh local`. The dry-run fails when it creates the dataflow graph (error under "Found while building this").
 - **AWS settings in the caller's shell.** `bin/demo.sh local` (on `c426033`) and `bin/demo.sh compose` (twice on `6908bd1`) with `AWS_PROFILE`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `AWS_ENDPOINT_URL` and `AWS_REGION` set to dummy values passed: `bin/env.sh` replaces them with the demo's MinIO settings.
 - **Interrupted jar download.** `bin/fetch_jars.sh` stopped after two jars left the old `jars/` in place and no staging folder. With no `jars/` before it, an interrupted download left no `jars/`, and `bin/demo.sh` stopped with `no complete jars/: run bin/fetch_jars.sh first`.
 - **`bin/services.sh local down` twice.** The first prints `rest stopped`, `kafka stopped`, `minio stopped` after each process has exited; the second does nothing and exits 0.
-
-## Found while building this
-
-- **MinIO's distribution has ended.** `minio/minio` is gone from Docker Hub, `quay.io/minio/minio` needs a login, and the GitHub repository is archived (checked 2026-12-16). Compose uses Chainguard's `chainguard/minio` image, pinned by digest. The no-Docker path builds MinIO's last commit from source with `go install`.
-- **`silver` is a materialized view, not a streaming table.** A streaming read of an Iceberg table has open initial-load issues, and streaming from a materialized view replays rows (SPARK-62025). The only stream in the demo is bronze from Kafka.
-- **Port 15002.** The local Spark Connect client always connects to `sc://localhost:15002`. If another process holds that port, `spark-pipelines` fails with `Failed to bind to address 0.0.0.0/0.0.0.0:15002`. The 2026-12-16 runs used `unshare -n -m` with `lo` up. The 2026-12-17 runs and both films stopped the process that held the port.
-- **DuckDB 2.0** removed `fetchone()` from relations; `bin/read_back.py` uses `fetchall()`.
-- **Maven Central rate limits.** GitHub's shared runners got HTTP 429 from Maven Central for the jar downloads, so `bin/fetch_jars.sh` retries with backoff.
 
 ## Film
 
@@ -102,3 +83,13 @@ Arclet t018-r3, fresh clones of d762d00, dependencies only from the internal pro
 - `local up`, then `bin/demo.sh`: the local services are stopped first, and the run passes. `compose up`, then `bin/demo.sh local`: the containers are stopped first, and bronze is 1248, not 2496.
 - A second `local up` stops with `port 29392 is in use`, and `local down` still stops all three services.
 - Re-filmed from a fresh clone of d762d00 with empty caches: VHS 0.10.0, chapter 1280x720, 270.5 s, 10 steps.
+
+## Found while building this
+
+- **No namespace step.** The dry-run stops with ``AnalysisException: [SCHEMA_NOT_FOUND] The schema `lake`.`shop` cannot be found.`` The REST catalog log has `NoSuchNamespaceException: Namespace does not exist: shop`.
+- **Spark 4.3.0.** The dry-run stops with `class org.apache.iceberg.spark.source.SparkView can not implement org.apache.spark.sql.connector.catalog.View, because it is not an interface`.
+- **MinIO's distribution has ended.** `minio/minio` is gone from Docker Hub, `quay.io/minio/minio` needs a login, and the GitHub repository is archived (checked 2026-12-16). Compose uses Chainguard's `chainguard/minio` image, pinned by digest. The no-Docker path builds MinIO's last commit from source with `go install`.
+- **`silver` is a materialized view, not a streaming table.** A streaming read of an Iceberg table has open initial-load issues, and streaming from a materialized view replays rows (SPARK-62025). The only stream in the demo is bronze from Kafka.
+- **Port 15002.** The local Spark Connect client always connects to `sc://localhost:15002`. If another process holds that port, `spark-pipelines` fails with `Failed to bind to address 0.0.0.0/0.0.0.0:15002`. The 2026-12-16 runs used `unshare -n -m` with `lo` up. The 2026-12-17 runs and both films stopped the process that held the port.
+- **DuckDB 2.0** removed `fetchone()` from relations; `bin/read_back.py` uses `fetchall()`.
+- **Maven Central rate limits.** GitHub's shared runners got HTTP 429 from Maven Central for the jar downloads, so `bin/fetch_jars.sh` retries with backoff.
