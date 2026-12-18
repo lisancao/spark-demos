@@ -151,7 +151,7 @@ bin/services.sh local down
 
 ![Terminal recording of step 10: the services stop](film/gifs/10-down.gif)
 
-If you used `bin/services.sh compose up` in step 4, run `bin/services.sh compose down` instead. It removes the containers and their volumes, with the Kafka topic and the tables. `bin/services.sh local down` waits until each service has exited. To run the steps again, delete `data/` only after the down command succeeds, then start from step 3. Don't rerun the pipeline on the same tables: until SPARK-62332 is fixed, a rerun can refresh them in the wrong order (see below).
+If you used `bin/services.sh compose up` in step 4, run `bin/services.sh compose down` instead. It removes the containers and their volumes, with the Kafka topic and the tables. `bin/services.sh local down` waits until each service has exited. To run the steps again, delete `data/` only after the down command succeeds, then start from step 3. Don't rerun the pipeline on the same tables: every released Spark version has SPARK-62332, so a rerun can refresh them in the wrong order (see below).
 
 ## How the pipeline is built
 
@@ -169,11 +169,11 @@ The Iceberg catalog `lake` is Iceberg's `SparkCatalog` with `type=rest` and `io-
 
 ## Workarounds for known issues
 
-The demo avoids each of these open issues. Each workaround has a comment in the file it affects.
+The demo avoids each of these known issues. Each workaround has a comment in the file it affects.
 
 | Issue | What the demo does |
 |---|---|
-| A rerun can lose a flow's dependency on its upstream table and refresh the two at the same time ([SPARK-62332](https://issues.apache.org/jira/browse/SPARK-62332), open with no fix version. SPARK-60555 was closed as its duplicate.) | `bin/demo.sh` runs the pipeline once per clean environment. The demo has no "run it again" step. |
+| A rerun can lose a flow's dependency on its upstream table and refresh the two at the same time ([SPARK-62332](https://issues.apache.org/jira/browse/SPARK-62332), fixed for the upcoming Spark 4.4.0. Spark 4.4.0 is not released yet, so every released version has the bug, Spark 4.1.4 included. SPARK-60555 was closed as its duplicate.) | `bin/demo.sh` runs the pipeline once per clean environment. The demo has no "run it again" step. |
 | Static or core Spark settings in a pipeline's configuration fail every flow with `CANNOT_MODIFY_STATIC_CONFIG` (SPARK-61825) | The catalog, jars and SQL extensions are not in `spark-pipeline.yml`. `bin/run.sh` writes them to a generated `data/conf/spark-defaults.conf`. |
 | On Spark 4.1.4, SDP does not create the spec's `database` in the catalog. The first run stops with `SCHEMA_NOT_FOUND` for `lake.shop` (recorded in [NOTES.md](NOTES.md)) | `bin/create_namespace.py` creates `shop` through the REST catalog, with PyIceberg, before the first run. |
 | Schema merging rejects TINYINT and SMALLINT columns against a wider integer column (SPARK-62751) | Bronze writes only string, bigint and timestamp columns. It does not select Kafka's int columns (`partition`, `timestampType`), so the issue does not arise. |
