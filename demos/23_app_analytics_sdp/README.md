@@ -130,7 +130,7 @@ bin/services.sh local down
 
 ![Terminal recording of step 9. Stop the services](film/gifs/09-down.gif)
 
-To run the steps again, run `bin/services.sh local down` (safe when nothing is running), delete `data/`, and start from step 3. Don't run the pipeline again on the same tables: a rerun can refresh them in the wrong order (SPARK-62332, see below).
+To run the steps again, run `bin/services.sh local down` (safe when nothing is running), delete `data/`, and start from step 3. Don't run the pipeline again on the same tables: a rerun can refresh them in the wrong order ([SPARK-62332](https://issues.apache.org/jira/browse/SPARK-62332), see below).
 
 ## How the pipeline is built
 
@@ -152,7 +152,7 @@ The demo avoids each of these open issues. Each workaround is labeled at the lin
 
 | Issue | What the demo does |
 |---|---|
-| A rerun can refresh tables in the wrong order (SPARK-62332, also filed as SPARK-60555; open, no fix version yet) | `bin/demo.sh` deletes `data/` (warehouse and pipeline storage) and runs the pipeline once per clean environment. The demo has no "run it again" step. |
+| A rerun can refresh tables in the wrong order ([SPARK-62332](https://issues.apache.org/jira/browse/SPARK-62332), also filed as SPARK-60555; open, no fix version yet) | `bin/demo.sh` deletes `data/` (warehouse and pipeline storage) and runs the pipeline once per clean environment. The demo has no "run it again" step. |
 | Static settings in the pipeline spec can fail to apply at startup (SPARK-61825) | The catalog, jars and SQL extensions are not in `spark-pipeline.yml`. `bin/run.sh` writes them to a generated `data/conf/spark-defaults.conf`. |
 | A first run can fail when the catalog has no current namespace (SPARK-62202) | `bin/create_namespace.py` creates `app` through the REST catalog before the first run. |
 | A narrow integer column can be rejected by a wider Iceberg type on a later run (SPARK-62751) | Bronze casts Postgres `integer` to `bigint` and `numeric` to `decimal(10,2)`. |
