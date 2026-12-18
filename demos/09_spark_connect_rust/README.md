@@ -25,6 +25,9 @@ between. The program takes one query through all three engines and back:
 Every cross-check prints `PASS` or `FAIL`; `./verify.sh` fails if any check fails. The blog post that
 walks through it is on [systemsnull.net](https://systemsnull.net/posts/data-engineering-ai/spark-connect-rust-duckdb-polars).
 
+The PySpark side the video shows first (Classic vs Connect, errors at the first action, Arrow batches, the
+three-line DuckDB and Polars handoff) is in [`python/`](python/README.md), with its own `verify.sh`.
+
 ## What you need
 
 | Requirement | Why | Install |
