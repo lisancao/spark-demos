@@ -1,8 +1,10 @@
 # Demo 23: analytics for an app with Apache Spark Declarative Pipelines and Apache Iceberg
 
+> Tested on Apache Spark 4.1.4 with the Apache Iceberg 1.12.0 runtime (`iceberg-spark-runtime-4.1_2.13:1.12.0`) and PyIceberg 0.12.0, on 2026-12-16 ([NOTES.md](NOTES.md)). Spark 4.2 and 4.3 have no released Iceberg runtime yet ([Compatibility](#-compatibility)).
+
 Keep the app's Postgres for the app and build analytics on a copy. This demo is one Apache Spark Declarative Pipelines (SDP) project that snapshots two Postgres tables over JDBC, streams app events from Kafka, and builds two metric tables (daily active users and monthly recurring revenue per account) as Apache Iceberg tables behind an Iceberg REST catalog. Any engine that reads Iceberg can then serve a dashboard. The demo reads the results back with PyIceberg, without Spark.
 
-Every run checks itself. `bin/generate.py` makes the source data from a fixed seed and computes the expected metrics in plain Python. After the pipeline runs, `bin/read_back.py` reads each Iceberg table and fails unless every row count and every metric value matches. Two clean runs in a row on Spark 4.1.4 and Iceberg 1.12.0 matched all 164 daily-active-user rows and all 15 revenue rows ([NOTES.md](NOTES.md)).
+Every run checks itself. `bin/generate.py` makes the source data from a fixed seed and computes the expected metrics in plain Python. After the pipeline runs, `bin/read_back.py` reads each Iceberg table and fails unless every row count and every metric value matches. Two clean runs in a row matched all 164 daily-active-user rows and all 15 revenue rows ([NOTES.md](NOTES.md)).
 
 ```
 App Postgres (read replica) ──JDBC snapshot──► bronze_accounts, bronze_subscriptions   (materialized views)
@@ -16,10 +18,10 @@ App events ──► Kafka ──────────────stream─�
 
 ## 🚀 Run it
 
-You need Docker with Compose v2, Java 17 or 21, [`uv`](https://docs.astral.sh/uv/), and a free port 15002: the local Spark Connect client that `spark-pipelines` starts always uses `sc://localhost:15002`. Use a checkout path without spaces, commas, `#`, `?` or `%`, because the scripts put it into `file://` URIs and a comma-separated jar list. Run from this folder:
+You need Docker with Compose v2, Java 17 or 21, [`uv`](https://docs.astral.sh/uv/), and a free port 15002: the local Spark Connect client that `spark-pipelines` starts always uses `sc://localhost:15002`. The checkout path has limits ([Notes on the run](#notes-on-the-run)). Run from this folder:
 
 ```bash
-bin/setup.sh        # .venv with pyspark[pipelines]==4.1.4 and pyiceberg 0.12.0
+bin/setup.sh        # .venv with PySpark (pipelines extra) and PyIceberg
 bin/fetch_jars.sh   # Iceberg, Kafka connector and Postgres JDBC jars into jars/, SHA-1 checked
 bin/demo.sh         # data -> services -> load -> dry-run -> run -> read back
 ```
@@ -40,7 +42,7 @@ Without Docker, `bin/demo.sh local` starts the same three services from a local 
 
 ## Step by step
 
-These are the steps of the local path, from this folder. Steps 1, 2 and 6 you run once by hand (setup, the jar download and a look at the SQL). `bin/demo.sh local` runs steps 3, 4, 5, 7 and 8, and step 9 when it exits. The step-by-step path has the same prerequisites as `bin/demo.sh local` (see above). Each GIF is that step from one recording, made from a fresh clone on a clean Linux machine with Spark 4.1.4 ([film/storyboard.md](film/storyboard.md)).
+These are the steps of the local path, from this folder. Steps 1 and 2 you run once by hand (setup and the jar download), and step 6 shows the SQL. `bin/demo.sh local` runs steps 3, 4, 5, 7 and 8, and step 9 when it exits. The step-by-step path has the same prerequisites as `bin/demo.sh local` (see above). Before step 3, set two variables in the shell that runs steps 3 to 8: `export SPARK_LOCAL_IP=127.0.0.1 SPARK_CONF_DIR=$PWD/conf`. Each GIF is that step from one recording, made from a fresh clone on a clean Linux machine ([film/storyboard.md](film/storyboard.md)).
 
 ### 1. Build the Python environment
 
@@ -65,7 +67,6 @@ The Iceberg runtime, the Kafka connector and the Postgres JDBC driver, each chec
 ### 3. Make the app data and the expected metrics
 
 ```bash
-export SPARK_LOCAL_IP=127.0.0.1 SPARK_CONF_DIR=$PWD/conf
 .venv/bin/python bin/generate.py
 ```
 
@@ -79,26 +80,52 @@ export SPARK_LOCAL_IP=127.0.0.1 SPARK_CONF_DIR=$PWD/conf
 bin/services.sh local up
 ```
 
-`bin/services.sh compose up` starts the same services with Docker. The first local start resolves the Kafka and REST catalog jars with Maven. The SLF4J warnings come from that start and are harmless.
+`bin/services.sh compose up` starts the same services with Docker. The first local start resolves the Kafka and REST catalog jars with Maven.
 
 ![Terminal recording of step 4. Start Postgres, Kafka and the Iceberg REST catalog](film/gifs/04-services.gif)
 
 ### 5. Send the app events to Kafka and create the namespace
 
 ```bash
-.venv/bin/python bin/produce_events.py 2>/dev/null
+.venv/bin/python bin/produce_events.py
 .venv/bin/python bin/create_namespace.py
 ```
 
-`2>/dev/null` hides Spark's startup log.
+The first command sends 2081 events to the `app_events` topic and prints `{"produced": 2081, "topic": "app_events"}`. The second creates the `app` namespace in the REST catalog and prints `namespaces: [('app',)]`.
 
 ![Terminal recording of step 5. Send the app events to Kafka and create the namespace](film/gifs/05-events.gif)
 
 ### 6. Look at the metric views
 
-```bash
-grep -v '^--' transformations/metrics.sql
+The two metric tables are SQL materialized views in [`transformations/metrics.sql`](transformations/metrics.sql), shown here without the file's comments.
+
+`daily_active_users` counts the distinct users of each account on each UTC day of the event stream (`bin/run.sh` sets `spark.sql.session.timeZone` to `UTC`):
+
+```sql
+CREATE MATERIALIZED VIEW daily_active_users AS
+SELECT account_id,
+       CAST(occurred_at AS DATE) AS day,
+       COUNT(DISTINCT user_id)   AS active_users
+FROM bronze_events
+GROUP BY account_id, CAST(occurred_at AS DATE);
 ```
+
+`revenue_by_account` adds up the monthly amounts of the active subscriptions of each account:
+
+```sql
+CREATE MATERIALIZED VIEW revenue_by_account AS
+SELECT a.account_id,
+       a.account_name,
+       a.plan,
+       SUM(s.monthly_amount) AS mrr,
+       COUNT(*)              AS active_subscriptions
+FROM bronze_subscriptions s
+JOIN bronze_accounts a ON s.account_id = a.account_id
+WHERE s.status = 'active'
+GROUP BY a.account_id, a.account_name, a.plan;
+```
+
+Both views read bronze tables, so SDP refreshes them after the bronze tables. The recording prints the file in the terminal.
 
 ![Terminal recording of step 6. Look at the metric views](film/gifs/06-code.gif)
 
@@ -130,7 +157,7 @@ bin/services.sh local down
 
 ![Terminal recording of step 9. Stop the services](film/gifs/09-down.gif)
 
-To run the steps again, run `bin/services.sh local down` (safe when nothing is running), delete `data/`, and start from step 3. Don't run the pipeline again on the same tables: a rerun can refresh them in the wrong order ([SPARK-62332](https://issues.apache.org/jira/browse/SPARK-62332), see below).
+To run the steps again, follow the clean-rerun steps in [Workarounds for known issues](#workarounds-for-known-issues).
 
 ## How the pipeline is built
 
@@ -152,13 +179,19 @@ The demo avoids each of these known issues in the released Spark versions. Each 
 
 | Issue | What the demo does |
 |---|---|
-| A rerun can refresh tables in the wrong order ([SPARK-62332](https://issues.apache.org/jira/browse/SPARK-62332), also filed as SPARK-60555). It is fixed for the upcoming Spark 4.4.0, which is not released yet, so every released version still has it. | `bin/demo.sh` deletes `data/` (warehouse and pipeline storage) and runs the pipeline once per clean environment. The demo has no "run it again" step. |
+| A rerun can refresh tables in the wrong order ([SPARK-62332](https://issues.apache.org/jira/browse/SPARK-62332), also filed as SPARK-60555). It is fixed for the upcoming Spark 4.4.0, which is not released yet, so every released version still has it. | `bin/demo.sh` deletes `data/` (warehouse and pipeline storage) and runs the pipeline once per clean environment. To run the step-by-step path again, run `bin/services.sh local down` (safe when nothing is running), delete `data/`, and start from step 3. Never run the pipeline again on the same tables. |
 | Static settings in the pipeline spec can fail to apply at startup (SPARK-61825) | The catalog, jars and SQL extensions are not in `spark-pipeline.yml`. `bin/run.sh` writes them to a generated `data/conf/spark-defaults.conf`. |
 | A first run can fail when the catalog has no current namespace (SPARK-62202) | `bin/create_namespace.py` creates `app` through the REST catalog before the first run. |
 | A narrow integer column can be rejected by a wider Iceberg type on a later run (SPARK-62751) | Bronze casts Postgres `integer` to `bigint` and `numeric` to `decimal(10,2)`. |
 | Grouped aggregations fail in Python pipeline functions (open P1) | The metric views are SQL. |
 | In local mode, `spark-pipelines` starts its Spark Connect server in a second JVM that doesn't get `--jars` | The jars go in `spark-defaults.conf` (`spark.jars`), which every JVM reads. |
 | `java.sql.DriverManager` can't find a JDBC driver loaded from `spark.jars` (`No suitable driver`) | The JDBC read sets `.option("driver", "org.postgresql.Driver")`. |
+
+## Notes on the run
+
+- Use a checkout path without spaces, commas, `#`, `?` or `%`. The scripts put the path into `file://` URIs and a comma-separated jar list.
+- The first `bin/services.sh local up` (step 4) prints SLF4J warnings while Maven resolves the jars. They are harmless.
+- `bin/produce_events.py` (step 5) prints Spark's startup log on stderr before its result line. `bin/demo.sh` and the recording of step 5 hide that log with `2>/dev/null`.
 
 ## 🚧 Compatibility
 

@@ -13,7 +13,7 @@ The Compose path (`bin/demo.sh compose`) runs in CI, not on this machine. On thi
 
 ## Two clean runs, Spark 4.1.4
 
-Both runs, from the committed code with the default `versions.env`, printed the same lines:
+Both runs, from the committed code with the default `versions.env`, printed the same lines. The block below is the full output of one run, kept as the evidence record. The README shows only its last lines.
 
 ```
 accounts=24 subscriptions=34 events=2081 dau_rows=164 revenue_rows=15
@@ -45,24 +45,13 @@ read-back passed
 
 Of the 24 accounts, 15 have at least one active subscription. Free accounts and accounts whose subscriptions are all cancelled have no `revenue_by_account` row.
 
-## Spark 4.3.0 with the Iceberg 1.12.0 runtime
-
-The same steps with `SPARK_VERSION=4.3.0` and `iceberg-spark-runtime-4.1_2.13-1.12.0.jar` stop at `spark-pipelines dry-run`, on the first call to the `lake` catalog:
-
-```
-pyspark.errors.exceptions.connect.SparkConnectGrpcException: <_MultiThreadedRendezvous of RPC that terminated with:
-	status = StatusCode.UNKNOWN
-	details = "class org.apache.iceberg.spark.source.SparkView can not implement org.apache.spark.sql.connector.catalog.View, because it is not an interface (org.apache.spark.sql.connector.catalog.View is in unnamed module of loader 'app')"
-```
-
-A classic (non-Connect) Spark 4.3.0 session gives the same `IncompatibleClassChangeError` when it loads `org.apache.iceberg.spark.SparkCatalog`. `IcebergSparkSessionExtensions` itself loads. Iceberg 1.12.0 publishes Spark runtimes up to 4.1; its source tree has `spark/v3.5`, `v4.0`, `v4.1` and `v4.2`, and no `v4.3`.
-
 ## Found while building this
 
 - In local mode, `spark-pipelines` starts its Spark Connect server in a second JVM. Jars passed as `--jars` or `--driver-class-path` don't reach it: the Iceberg extensions and catalog are then "not found" (`ClassNotFoundException`, `Cannot find catalog plugin class`) on both 4.1.4 and 4.3.0. `--conf` values do reach it. Jars listed as `spark.jars` in `SPARK_CONF_DIR/spark-defaults.conf` work.
 - With the Postgres driver on `spark.jars`, the JDBC read fails with `java.sql.SQLException: No suitable driver` until the reader sets `.option("driver", "org.postgresql.Driver")`.
 - The local Spark Connect client always connects to `sc://localhost` on port 15002. If another process holds 15002, `spark-pipelines` fails with `Failed to bind to address 0.0.0.0/0.0.0.0:15002`, and moving the server with `spark.connect.grpc.binding.port` doesn't move the client.
 - The JDBC sources are read during `dry-run`, so dry-run needs the database to be up.
+- Spark 4.3.0 with the Iceberg 1.12.0 runtime (`SPARK_VERSION=4.3.0` and `iceberg-spark-runtime-4.1_2.13-1.12.0.jar`) stops at `spark-pipelines dry-run`, on the first call to the `lake` catalog. The client gets a `SparkConnectGrpcException` with status `UNKNOWN` for an `IncompatibleClassChangeError`: `class org.apache.iceberg.spark.source.SparkView can not implement org.apache.spark.sql.connector.catalog.View, because it is not an interface`. A classic (non-Connect) Spark 4.3.0 session gives the same `IncompatibleClassChangeError` when it loads `org.apache.iceberg.spark.SparkCatalog`. `IcebergSparkSessionExtensions` itself loads. Iceberg 1.12.0 publishes Spark runtimes up to 4.1. Its source tree has `spark/v3.5`, `v4.0`, `v4.1` and `v4.2`, and no `v4.3`.
 
 ## Film
 
