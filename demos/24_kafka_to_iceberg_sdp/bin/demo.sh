@@ -8,9 +8,19 @@
 # services you started by hand are stopped, not orphaned), then deletes data/.
 # Run bin/setup.sh and bin/fetch_jars.sh first.
 set -euo pipefail
+# Check the arguments before anything else: a typo or --help must not stop services or delete data/.
+usage="usage: bin/demo.sh [compose|local]   (default: compose)"
+case $# in
+  0) mode=compose ;;
+  1) case $1 in
+       compose|local) mode=$1 ;;
+       -h|--help) echo "$usage"; exit 0 ;;
+       *) echo "unknown mode '$1'. $usage" >&2; exit 2 ;;
+     esac ;;
+  *) echo "too many arguments. $usage" >&2; exit 2 ;;
+esac
 cd "$(dirname "$0")/.."
 source bin/env.sh
-mode="${1:-compose}"
 [[ -x .venv/bin/python ]] || { echo "no .venv: run bin/setup.sh first" >&2; exit 2; }
 # fetch_jars.sh moves jars/ into place only after every checksum passes.
 [[ -f jars/.complete ]] || { echo "no complete jars/: run bin/fetch_jars.sh first" >&2; exit 2; }

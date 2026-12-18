@@ -26,7 +26,7 @@ bin/fetch_jars.sh   # Iceberg runtime, Iceberg AWS bundle and Kafka connector ja
 bin/demo.sh         # data -> services -> orders into Kafka -> namespace -> dry-run -> run -> read back
 ```
 
-`bin/demo.sh` first stops any services this demo started, in either mode, then deletes `data/`, so each run starts clean. A passing run ends like this:
+`bin/demo.sh` checks its argument first: `--help`, an unknown mode or a second argument prints the usage and changes nothing. Then it stops any services this demo started, in either mode, and deletes `data/`, so each run starts clean. A passing run ends like this:
 
 ```
 Flow lake.shop.bronze_orders has COMPLETED.
@@ -173,7 +173,7 @@ The demo avoids each of these open issues. Each workaround has a comment in the 
 
 | Issue | What the demo does |
 |---|---|
-| A rerun can lose a flow's dependency on its upstream table and refresh the two at the same time (SPARK-62332, fix targeted for Spark 4.4.0; SPARK-60555 was closed as its duplicate) | `bin/demo.sh` runs the pipeline once per clean environment. The demo has no "run it again" step. |
+| A rerun can lose a flow's dependency on its upstream table and refresh the two at the same time ([SPARK-62332](https://issues.apache.org/jira/browse/SPARK-62332), open with no fix version. SPARK-60555 was closed as its duplicate.) | `bin/demo.sh` runs the pipeline once per clean environment. The demo has no "run it again" step. |
 | Static or core Spark settings in a pipeline's configuration fail every flow with `CANNOT_MODIFY_STATIC_CONFIG` (SPARK-61825) | The catalog, jars and SQL extensions are not in `spark-pipeline.yml`. `bin/run.sh` writes them to a generated `data/conf/spark-defaults.conf`. |
 | On Spark 4.1.4, SDP does not create the spec's `database` in the catalog. The first run stops with `SCHEMA_NOT_FOUND` for `lake.shop` (recorded in [NOTES.md](NOTES.md)) | `bin/create_namespace.py` creates `shop` through the REST catalog, with PyIceberg, before the first run. |
 | Schema merging rejects TINYINT and SMALLINT columns against a wider integer column (SPARK-62751) | Bronze writes only string, bigint and timestamp columns. It does not select Kafka's int columns (`partition`, `timestampType`), so the issue does not arise. |

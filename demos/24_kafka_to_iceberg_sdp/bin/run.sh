@@ -8,14 +8,14 @@
 #    does not get --jars (the Iceberg classes are then "not found"), but every JVM reads
 #    SPARK_CONF_DIR/spark-defaults.conf.
 # The S3 credentials are the demo's fixed MinIO credentials from bin/env.sh, not from this file.
-# Run this once per fresh environment (bin/demo.sh does): until SPARK-62332 is fixed (targeted
-# for Spark 4.4.0), a rerun can lose a flow's dependency and refresh tables in the wrong order.
+# Run this once per fresh environment (bin/demo.sh does): SPARK-62332 is open with no fix
+# version, and a rerun can lose a flow's dependency and refresh tables in the wrong order.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source .venv/bin/activate
 source bin/env.sh
 template="$(<spark-pipeline.template.yml)"
-printf '%s\n' "${template//@DEMO@/$PWD}" > spark-pipeline.yml
+printf '%s\n' "${template//@DEMO@/"$PWD"}" > spark-pipeline.yml
 mkdir -p data/conf data/logs
 cp conf/log4j2.properties data/conf/
 cat > data/conf/spark-defaults.conf <<CONF
