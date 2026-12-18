@@ -88,7 +88,11 @@ local_down() {
     rm -f "$pidfile"
   done
   PGBIN="${PGBIN:-$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)}"
-  [[ -d data/pg ]] && "$PGBIN/pg_ctl" -s -D data/pg -m fast stop || true
+  # Stop Postgres only when it runs. pg_ctl stop prints an error when there is no server (no
+  # data/pg/postmaster.pid, or one left by a server that is gone), so ask pg_ctl status first.
+  if [[ -f data/pg/postmaster.pid ]] && "$PGBIN/pg_ctl" -D data/pg status >/dev/null 2>&1; then
+    "$PGBIN/pg_ctl" -s -D data/pg -m fast stop
+  fi
 }
 
 case "$mode:$action" in

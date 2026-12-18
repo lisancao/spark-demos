@@ -148,11 +148,11 @@ The pipeline reads the database through a read-only login (`conf/reader.sql`). I
 
 ## Workarounds for known issues
 
-The demo avoids each of these open issues. Each workaround is labeled at the line it affects.
+The demo avoids each of these known issues in the released Spark versions. Each workaround is labeled at the line it affects.
 
 | Issue | What the demo does |
 |---|---|
-| A rerun can refresh tables in the wrong order ([SPARK-62332](https://issues.apache.org/jira/browse/SPARK-62332), also filed as SPARK-60555; open, no fix version yet) | `bin/demo.sh` deletes `data/` (warehouse and pipeline storage) and runs the pipeline once per clean environment. The demo has no "run it again" step. |
+| A rerun can refresh tables in the wrong order ([SPARK-62332](https://issues.apache.org/jira/browse/SPARK-62332), also filed as SPARK-60555). It is fixed for the upcoming Spark 4.4.0, which is not released yet, so every released version still has it. | `bin/demo.sh` deletes `data/` (warehouse and pipeline storage) and runs the pipeline once per clean environment. The demo has no "run it again" step. |
 | Static settings in the pipeline spec can fail to apply at startup (SPARK-61825) | The catalog, jars and SQL extensions are not in `spark-pipeline.yml`. `bin/run.sh` writes them to a generated `data/conf/spark-defaults.conf`. |
 | A first run can fail when the catalog has no current namespace (SPARK-62202) | `bin/create_namespace.py` creates `app` through the REST catalog before the first run. |
 | A narrow integer column can be rejected by a wider Iceberg type on a later run (SPARK-62751) | Bronze casts Postgres `integer` to `bigint` and `numeric` to `decimal(10,2)`. |

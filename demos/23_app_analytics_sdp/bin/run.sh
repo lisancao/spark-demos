@@ -8,7 +8,8 @@
 #    does not get --jars (the Iceberg classes are then "not found"), but every JVM reads
 #    SPARK_CONF_DIR/spark-defaults.conf.
 # Run this once per fresh environment (bin/demo.sh does): a rerun can refresh tables in the
-# wrong order (SPARK-62332, also filed as SPARK-60555; open, with no fix version).
+# wrong order (SPARK-62332, also filed as SPARK-60555). It is fixed for the upcoming Spark
+# 4.4.0, which is not released yet, so every released version still has it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source .venv/bin/activate
