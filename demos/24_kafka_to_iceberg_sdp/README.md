@@ -220,10 +220,11 @@ The demo avoids each of these known issues. Each workaround has a comment in the
 | A streaming table that reads a materialized view from the same pipeline duplicates rows on every run (SPARK-62025); streaming reads of Iceberg tables have open initial-load issues | The only streaming read is bronze from Kafka. Silver and gold are materialized views that read their input in batch. |
 | In local mode, `spark-pipelines` starts its Spark Connect server in a second JVM that doesn't get `--jars` | The jars go in `spark-defaults.conf` (`spark.jars`), which every JVM reads. |
 
-### If a step stops
+### If a step stops or warns
 
 - **Step 3 says `data/` holds an earlier run.** Stop the services (step 10), delete `data/`, and run step 3 again.
 - **Step 4 says a port is in use.** Another process, or services from an earlier `up`, holds 29392, 9000 or 8181. Stop them first. The first local start logs the MinIO build to `data/logs/minio-build.log`.
+- **Step 5 prints two `WARN` lines.** The JVM reports `jdk.incubator.vector` and that no native Hadoop library loaded. Neither stops the producer.
 - **Step 5 fails in the producer.** Spark's log is on stderr. `bin/demo.sh` saves it to `data/logs/produce.log` and prints its end. In local mode the services log to `data/logs/minio.log`, `kafka.log` and `rest.log`.
 
 ## 🚧 Compatibility
