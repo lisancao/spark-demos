@@ -1,0 +1,12 @@
+# bin/run.sh writes spark-pipeline.yml from this file, with @DEMO@ replaced by the demo's absolute
+# path. `storage` holds the pipeline's checkpoints and has to be an absolute URI; the Iceberg
+# tables themselves go to MinIO through the `lake` catalog.
+# The `lake` catalog is not configured here: bin/run.sh puts it in spark-defaults.conf, because
+# static settings in this file can fail to apply at startup (SPARK-61825).
+name: iceberg_etl
+storage: file://@DEMO@/data/pipeline-storage
+catalog: lake
+database: shop
+libraries:
+  - glob:
+      include: transformations/**

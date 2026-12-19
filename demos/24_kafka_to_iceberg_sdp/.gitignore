@@ -1,0 +1,9 @@
+.venv/
+jars/
+data/
+lib/*/target/
+lib/minio/bin/
+spark-pipeline.yml
+film/renders/
+*.mp4
+jars.partial.*

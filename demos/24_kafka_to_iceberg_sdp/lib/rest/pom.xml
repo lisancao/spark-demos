@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The Iceberg REST catalog fixture's classpath for `bin/services.sh local` (no Docker).
+     This is the server that the apache/iceberg-rest-fixture image runs
+     (org.apache.iceberg.rest.RESTCatalogServer), built from released Iceberg 1.12.0 jars, with
+     iceberg-aws and its AWS SDK bundle for S3FileIO on MinIO.
+     bin/services.sh sets iceberg.version from versions.env. The other versions follow Iceberg
+     1.12.0's gradle/libs.versions.toml. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>demo</groupId>
+  <artifactId>iceberg-rest-classpath</artifactId>
+  <version>1</version>
+  <packaging>pom</packaging>
+  <properties><iceberg.version>1.12.0</iceberg.version><jetty>12.1.13</jetty><hadoop>3.4.3</hadoop></properties>
+  <dependencies>
+    <dependency><groupId>org.apache.iceberg</groupId><artifactId>iceberg-open-api</artifactId><version>${iceberg.version}</version><classifier>test-fixtures</classifier></dependency>
+    <dependency><groupId>org.apache.iceberg</groupId><artifactId>iceberg-core</artifactId><version>${iceberg.version}</version></dependency>
+    <dependency><groupId>org.apache.iceberg</groupId><artifactId>iceberg-core</artifactId><version>${iceberg.version}</version><classifier>tests</classifier></dependency>
+    <dependency><groupId>org.apache.iceberg</groupId><artifactId>iceberg-aws</artifactId><version>${iceberg.version}</version></dependency>
+    <dependency><groupId>org.apache.iceberg</groupId><artifactId>iceberg-aws-bundle</artifactId><version>${iceberg.version}</version></dependency>
+    <dependency><groupId>org.apache.iceberg</groupId><artifactId>iceberg-bundled-guava</artifactId><version>${iceberg.version}</version></dependency>
+    <dependency><groupId>org.apache.hadoop</groupId><artifactId>hadoop-client-api</artifactId><version>${hadoop}</version></dependency>
+    <dependency><groupId>org.apache.hadoop</groupId><artifactId>hadoop-client-runtime</artifactId><version>${hadoop}</version></dependency>
+    <dependency><groupId>org.eclipse.jetty.ee10</groupId><artifactId>jetty-ee10-servlet</artifactId><version>${jetty}</version></dependency>
+    <dependency><groupId>org.eclipse.jetty.compression</groupId><artifactId>jetty-compression-server</artifactId><version>${jetty}</version></dependency>
+    <dependency><groupId>org.eclipse.jetty.compression</groupId><artifactId>jetty-compression-gzip</artifactId><version>${jetty}</version></dependency>
+    <dependency><groupId>org.xerial</groupId><artifactId>sqlite-jdbc</artifactId><version>3.53.4.0</version></dependency>
+    <dependency><groupId>org.slf4j</groupId><artifactId>slf4j-simple</artifactId><version>2.0.18</version></dependency>
+  </dependencies>
+</project>
