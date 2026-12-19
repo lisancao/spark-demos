@@ -1,0 +1,65 @@
+# The app's Postgres, a Kafka broker for app events, and an Iceberg REST catalog.
+# Images are pinned by digest. Host ports bind to 127.0.0.1 only, so the demo's default passwords
+# are not reachable from other machines. Spark runs on the host. Start it with bin/services.sh compose up, which sets DEMO_DIR,
+# DEMO_UID and DEMO_GID and creates data/warehouse first.
+#
+# The REST catalog writes table metadata and Spark writes data files into the same
+# data/warehouse folder, so the folder is mounted at the same absolute path in the container.
+services:
+  postgres:
+    image: postgres:17@sha256:2c8b5bd9fc09bfde001dd6a6f7cd19294a20be098d555b64c945a1de8a233a49
+    container_name: app-analytics-postgres
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - ./data/app.sql:/docker-entrypoint-initdb.d/01-app.sql:ro
+      - ./conf/reader.sql:/docker-entrypoint-initdb.d/02-reader.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d app && psql -h 127.0.0.1 -U postgres -d app -tAc \"SELECT 1 FROM pg_roles WHERE rolname = 'app_reader'\" | grep -q 1"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  kafka:
+    image: apache/kafka:4.0.0@sha256:3f7b939115cd4872e9cee9369d80bd69712fde55f9902f46d793f64848dedc75
+    container_name: app-analytics-kafka
+    ports:
+      - "127.0.0.1:29392:29392"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,HOST://0.0.0.0:29392
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,HOST://localhost:29392
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_NUM_PARTITIONS: 1
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      CLUSTER_ID: YXBwLWFuYWx5dGljcy1kZW1vMjM
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 3s
+      timeout: 10s
+      retries: 30
+
+  rest:
+    # 1.10.1 is the newest released tag of this image; bin/services.sh local runs the same
+    # server class from the Iceberg 1.12.0 jars instead.
+    image: apache/iceberg-rest-fixture:1.10.1@sha256:f7d679d30ac9c640bdeb2c015dff533cd3c8f1c7d491ebcb5d436f9a42db1d6f
+    container_name: app-analytics-rest
+    user: "${DEMO_UID:-1000}:${DEMO_GID:-1000}"
+    environment:
+      CATALOG_WAREHOUSE: file://${DEMO_DIR:?run bin/services.sh compose up}/data/warehouse
+    ports:
+      - "127.0.0.1:8181:8181"
+    volumes:
+      - ${DEMO_DIR:?run bin/services.sh compose up}/data/warehouse:${DEMO_DIR}/data/warehouse
+      # A user name for DEMO_UID (written by bin/services.sh compose up); Hadoop needs one.
+      - ${DEMO_DIR}/data/passwd:/etc/passwd:ro

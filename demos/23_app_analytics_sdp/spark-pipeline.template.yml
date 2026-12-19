@@ -1,0 +1,12 @@
+# bin/run.sh writes spark-pipeline.yml from this file, with @DEMO@ replaced by the demo's absolute
+# path (pipeline storage has to be an absolute URI).
+# The `lake` catalog is not configured here: bin/run.sh writes it to the generated
+# data/conf/spark-defaults.conf, because static settings in this file can fail to apply at
+# startup (SPARK-61825).
+name: app_analytics
+storage: file://@DEMO@/data/pipeline-storage
+catalog: lake
+database: app
+libraries:
+  - glob:
+      include: transformations/**

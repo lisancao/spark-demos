@@ -1,0 +1,8 @@
+.venv/
+jars/
+jars.tmp/
+data/
+lib/*/target/
+spark-pipeline.yml
+film/renders/
+*.mp4
