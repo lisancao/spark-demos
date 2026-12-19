@@ -13,10 +13,13 @@ The Compose path (`bin/demo.sh compose`, with `chainguard/minio` and `apache/ice
 
 ## Four clean runs, Spark 4.1.4
 
-Evidence record: the full output of `bin/demo.sh local`, uncut. All four runs printed the same lines. The Compose runs print no `Kafka ready` line, because Compose waits for the Kafka health check itself:
+Evidence record: the full output of the first `bin/demo.sh local` in a fresh clone, uncut. The other three runs printed the same lines, with two differences.
+
+The `building MinIO from source` line shows only when `lib/minio/bin/` has no MinIO server. Thus the second local run does not print it. The Compose runs do not print it or `Kafka ready`. Compose gets MinIO from an image and waits for the Kafka health check itself:
 
 ```
 messages=1248 orders=1200 replayed=48 test=61 silver_rows=1139 gold_days=7
+building MinIO from source (first start only; log in data/logs/minio-build.log)
 MinIO ready
 bucket warehouse ready
 Kafka ready
