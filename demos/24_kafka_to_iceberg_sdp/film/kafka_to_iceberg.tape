@@ -6,7 +6,8 @@ Set WaitPattern /❯$/
 Set WaitTimeout 900s
 Set FontFamily "JetBrains Mono"
 
-# Setup, off camera at the start of every clip. The same exports as the README's step 3.
+# Setup, off camera at the start of every clip. The same exports as the README's line before
+# step 1, which beat 1 also types on camera.
 Hide
 Type "cd $FILM_DEMO && export VIRTUAL_ENV_DISABLE_PROMPT=1 SPARK_LOCAL_IP=127.0.0.1 SPARK_CONF_DIR=$PWD/conf && setopt interactivecomments" Enter
 Type "[[ -n $FILM_REAL ]] || PROMPT='%F{magenta}❯%f '; clear" Enter
@@ -14,6 +15,8 @@ Sleep 1s
 Show
 
 # beat: setup | 1. Python environment
+Type "# Once per shell: Spark on localhost, with the demo's log settings" Enter
+Type "export SPARK_LOCAL_IP=127.0.0.1 SPARK_CONF_DIR=$PWD/conf" Enter
 Type "# 1. A venv with PySpark (pipelines extra), PyIceberg and DuckDB" Enter
 Type "bin/setup.sh" Enter
 Wait
@@ -27,7 +30,6 @@ Sleep 5s
 
 # beat: data | 3. Orders and expected results
 Type "# 3. Seeded orders, with test orders and replays, and the expected gold table" Enter
-Type "export SPARK_LOCAL_IP=127.0.0.1 SPARK_CONF_DIR=$PWD/conf" Enter
 Type ".venv/bin/python bin/generate.py" Enter
 Wait
 Sleep 5s
@@ -40,7 +42,7 @@ Sleep 4s
 
 # beat: orders | 5. Orders into Kafka
 Type "# 5. The orders into the Kafka topic orders, and the namespace lake.shop" Enter
-Type ".venv/bin/python bin/produce_orders.py 2> data/logs/produce.log" Enter
+Type ".venv/bin/python bin/produce_orders.py" Enter
 Wait
 Type ".venv/bin/python bin/create_namespace.py" Enter
 Wait
